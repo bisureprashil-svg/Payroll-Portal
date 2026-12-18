@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payroll Update Request Portal</title>
+  <style>
+:root {
+  --navy: #16325c;
+  --navy-2: #22467c;
+  --ink: #1d2430;
+  --muted: #5b6472;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --line: #dde2ea;
+  --line-2: #eef1f5;
+  --accent: #f2a93b;
+  --accent-soft: #fdf1dc;
+  --wait: #b26a00;   --wait-bg: #fdf1dc;
+  --pay: #1d5fb8;    --pay-bg: #e6effb;
+  --ok: #1d7a46;     --ok-bg: #e3f4ea;
+  --bad: #b3261e;    --bad-bg: #fbe9e7;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 32, 64, .06), 0 4px 16px rgba(16, 32, 64, .06);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-size: 15px; line-height: 1.45; }
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+a { color: var(--navy-2); }
+code { background: rgba(255,255,255,.6); padding: 1px 5px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+/* ── Top bar ─────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--navy); }
+.logos { display: flex; align-items: center; gap: 12px; }
+.logos img { height: 40px; width: auto; max-width: 140px; object-fit: contain; display: block; }
+.logos .sep { width: 1px; height: 32px; background: var(--line); }
+.logo-text {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 6px;
+  background: var(--navy); color: #fff; font-weight: 700; letter-spacing: .02em; font-size: 14px; white-space: nowrap;
+}
+.logo-text.alt { background: var(--accent); color: var(--navy); }
+.brand-text { font-weight: 650; font-size: 17px; padding-left: 16px; border-left: 1px solid var(--line); }
+.topnav { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.topnav .who { color: var(--muted); margin-right: 4px; }
+.demo-banner { background: var(--accent-soft); color: #6b4300; padding: 8px 24px; font-size: 13px; border-bottom: 1px solid #f3dcb2; }
+
+.app { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+.loading { color: var(--muted); }
+
+/* ── Buttons & inputs ────────────────────────────────── */
+.btn {
+  font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { border-color: #c4ccd8; background: #fafbfc; }
+.btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-2); border-color: var(--navy-2); }
+.btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn-ok:hover { background: #18663a; border-color: #18663a; }
+.btn-bad { color: var(--bad); border-color: #efc4bf; }
+.btn-bad:hover { background: var(--bad-bg); border-color: #e6a9a2; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-lg { padding: 12px 22px; font-size: 16px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid rgba(242,169,59,.6); outline-offset: 2px; }
+
+label.field { display: block; }
+.field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.field > span em { font-style: normal; color: var(--muted); font-weight: 400; }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=search], input[type=url], select, textarea {
+  font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(34,70,124,.15); }
+textarea { resize: vertical; min-height: 160px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+/* ── Cards / layout ──────────────────────────────────── */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-pad { padding: 28px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.stack > * + * { margin-top: 18px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ── Employee form ───────────────────────────────────── */
+.form-wrap { max-width: 760px; margin: 0 auto; }
+.form-head h1 { font-size: 28px; color: var(--navy); }
+.form-head p { color: var(--muted); margin: 8px 0 20px; }
+.period-banner {
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 12px 16px; margin-bottom: 20px;
+  background: var(--accent-soft); border: 1px solid #f3dcb2; border-radius: var(--radius); font-size: 14px;
+}
+.period-banner b { color: var(--navy); }
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reason-tile { position: relative; display: block; cursor: pointer; }
+.reason-tile input { position: absolute; opacity: 0; pointer-events: none; }
+.reason-tile .tile {
+  display: block; border: 1.5px solid var(--line); border-radius: 9px; padding: 12px 14px; height: 100%;
+  transition: border-color .12s, background .12s;
+}
+.reason-tile .tile b { display: block; }
+.reason-tile .tile small { color: var(--muted); }
+.reason-tile:hover .tile { border-color: #b9c3d2; }
+.reason-tile input:checked + .tile { border-color: var(--navy); background: #f0f4fa; box-shadow: inset 0 0 0 1px var(--navy); }
+.reason-tile input:focus-visible + .tile { outline: 3px solid rgba(242,169,59,.6); outline-offset: 2px; }
+.form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-2); }
+.error-text { color: var(--bad); font-size: 14px; }
+.success { text-align: center; padding: 48px 28px; }
+.success .check {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); color: var(--ok);
+  display: grid; place-items: center; margin: 0 auto 18px; font-size: 32px; font-weight: 700;
+}
+.success .ref { font-size: 26px; font-weight: 700; color: var(--navy); letter-spacing: .04em; margin: 10px 0; }
+
+/* ── Login ───────────────────────────────────────────── */
+.login { max-width: 420px; margin: 40px auto; }
+.login h1 { font-size: 22px; color: var(--navy); margin-bottom: 6px; }
+.role-list { display: grid; gap: 8px; margin-top: 14px; }
+.role-btn { text-align: left; justify-content: space-between; padding: 12px 14px; }
+.role-btn small { color: var(--muted); font-weight: 400; }
+
+/* ── Dashboard ───────────────────────────────────────── */
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.dash-head h1 { font-size: 24px; color: var(--navy); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tab {
+  font: inherit; font-weight: 600; font-size: 14px; border: 0; background: none; padding: 10px 14px; cursor: pointer;
+  color: var(--muted); border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--navy); border-bottom-color: var(--accent); }
+.counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+.count {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+  text-align: left; font: inherit; color: inherit;
+}
+.count:hover { border-color: #c4ccd8; }
+.count.active { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.count .n { font-size: 26px; font-weight: 700; display: block; font-variant-numeric: tabular-nums; }
+.count .l { font-size: 13px; color: var(--muted); }
+.filters { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1.4fr; gap: 10px; margin-bottom: 14px; }
+.filters select, .filters input { padding: 8px 10px; font-size: 14px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+table.data td { padding: 11px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+table.data tbody tr.clickable { cursor: pointer; }
+table.data tbody tr.clickable:hover { background: #f7f9fc; }
+.table-card { overflow-x: auto; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.ref-cell { font-weight: 650; color: var(--navy); white-space: nowrap; }
+.details-preview { color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.b-pending_supervisor, .b-pending_payroll { background: var(--wait-bg); color: var(--wait); }
+.b-approved { background: var(--pay-bg); color: var(--pay); }
+.b-processed { background: var(--ok-bg); color: var(--ok); }
+.b-rejected { background: var(--bad-bg); color: var(--bad); }
+
+/* ── Modal ───────────────────────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(16, 26, 44, .45); display: grid; place-items: center; padding: 20px; z-index: 50; }
+.modal { width: min(760px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 24px 14px; border-bottom: 1px solid var(--line-2); }
+.modal-head h2 { font-size: 20px; color: var(--navy); }
+.modal-body { padding: 18px 24px; }
+.modal-foot { padding: 14px 24px 20px; border-top: 1px solid var(--line-2); display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+dl.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin: 0 0 16px; font-size: 14px; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; font-weight: 550; }
+.details-box { white-space: pre-wrap; background: #f6f8fb; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 14px; font-size: 14px; max-height: 280px; overflow: auto; }
+.reject-box { background: var(--bad-bg); border-color: #f2cfca; }
+.timeline { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.timeline li { position: relative; padding: 0 0 12px 20px; }
+.timeline li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--navy); }
+.timeline li::after { content: ""; position: absolute; left: 7.5px; top: 16px; bottom: 0; width: 1px; background: var(--line); }
+.timeline li:last-child::after { display: none; }
+.section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; margin: 18px 0 8px; }
+
+/* ── KPI ─────────────────────────────────────────────── */
+.kpi-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi { padding: 16px 18px; }
+.kpi .v { font-size: 30px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: 13px; }
+.kpi .s { font-size: 13px; margin-top: 4px; color: var(--muted); }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.chart-card { padding: 18px 20px; }
+.chart-card h3 { font-size: 15px; margin-bottom: 14px; }
+.hbar { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.hbar .track { height: 14px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.hbar .fill { height: 100%; background: var(--navy-2); border-radius: 4px; }
+.hbar .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cols { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 18px; }
+.cols .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.cols .bar { width: 100%; max-width: 26px; background: var(--navy-2); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+.cols .bar.current { background: var(--accent); }
+.cols .bar span { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--ink); font-weight: 600; }
+.cols .x { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.reports { padding: 20px; }
+
+/* ── Settings ────────────────────────────────────────── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.settings-grid .wide { grid-column: 1 / -1; }
+.set-card { padding: 20px; }
+.set-card h3 { font-size: 16px; margin-bottom: 4px; color: var(--navy); }
+.set-card > p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: #eef2f8; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
+.chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 4px; border-radius: 50%; }
+.chip button:hover { color: var(--bad); }
+.add-row { display: flex; gap: 8px; }
+.add-row input { padding: 8px 10px; }
+table.edit { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.edit th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.edit td { padding: 6px 8px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+table.edit input[type=text], table.edit input[type=email], table.edit input[type=date] { padding: 6px 8px; font-size: 14px; }
+.dept-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.dept-checks label { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; white-space: nowrap; }
+.save-bar {
+  position: sticky; bottom: 0; margin-top: 18px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 -4px 16px rgba(16,32,64,.08); display: flex; align-items: center; gap: 12px;
+}
+.draft { padding: 16px 18px; background: #fbfcfe; }
+.draft-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.draft-body { font-family: inherit; margin: 0; max-height: 220px; }
+.outbox-item { border: 1px solid var(--line-2); border-radius: 8px; margin-bottom: 8px; }
+.outbox-item summary { padding: 8px 12px; cursor: pointer; font-size: 14px; }
+.outbox-item .mail { padding: 8px 14px 14px; border-top: 1px solid var(--line-2); }
+
+/* ── Toast ───────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: .2s; z-index: 60;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .counts { grid-template-columns: repeat(3, 1fr); }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .kpi-tiles { grid-template-columns: 1fr 1fr; }
+  .kpi-grid, .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; flex-wrap: wrap; }
+  .brand-text { display: none; }
+  .logos img { height: 32px; }
+  .app { padding: 18px 14px 48px; }
+  .card-pad { padding: 20px; }
+  .grid-2, .reason-grid { grid-template-columns: 1fr; }
+  .counts { grid-template-columns: 1fr 1fr; }
+  dl.kv { grid-template-columns: 110px 1fr; }
+  .hbar { grid-template-columns: 100px 1fr 32px; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="logos" id="logos"></span>
+      <span class="brand-text">Payroll Update Requests</span>
+    </a>
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Demo mode: requests are saved in this browser only. Add your Firebase settings in <code>js/config.js</code> to go live.
+  </div>
+  <main id="app" class="app"><p class="loading">Loading…</p></main>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+// js/config.js
+var firebaseConfig = {
+  apiKey: "AIzaSyCqMSpXDOL0Pofmo7tUZV-lGrpkL6xwyOU",
+  authDomain: "payroll-portal-3b1b5.firebaseapp.com",
+  projectId: "payroll-portal-3b1b5",
+  storageBucket: "payroll-portal-3b1b5.firebasestorage.app",
+  messagingSenderId: "459373505064",
+  appId: "1:459373505064:web:dabc1a295bea01cb37a31d"
+}, AUTH = {
+  staffEmail: "dashboard@payroll-portal.app",
+  adminEmail: "admin@payroll-portal.app",
+  passwordSuffix: "-payroll"
+}, DEMO_PASSWORDS = { staff: "2027", admin: "1996" }, COMPANY_LOGOS = [
+  { src: "assets/euro-asia-logo.png", name: "Euro Asia" },
+  { src: "assets/ktl-logo.png", name: "KTL" }
+];
+
+// js/payperiods.js
+var SCHEDULE_2026 = [
+  [1, "2025-12-29", "2025-12-28", "2026-01-02"],
+  [2, "2026-01-13", "2026-01-11", "2026-01-16"],
+  [3, "2026-01-27", "2026-01-25", "2026-01-30"],
+  [4, "2026-02-10", "2026-02-08", "2026-02-13"],
+  [5, "2026-02-24", "2026-02-22", "2026-02-27"],
+  [6, "2026-03-10", "2026-03-08", "2026-03-13"],
+  [7, "2026-03-24", "2026-03-22", "2026-03-27"],
+  [8, "2026-04-07", "2026-04-05", "2026-04-10"],
+  [9, "2026-04-21", "2026-04-19", "2026-04-24"],
+  [10, "2026-05-05", "2026-05-03", "2026-05-08"],
+  [11, "2026-05-19", "2026-05-17", "2026-05-22"],
+  [12, "2026-06-02", "2026-05-31", "2026-06-05"],
+  [13, "2026-06-16", "2026-06-14", "2026-06-19"],
+  [14, "2026-06-29", "2026-06-28", "2026-07-03"],
+  [15, "2026-07-14", "2026-07-12", "2026-07-17"],
+  [16, "2026-07-28", "2026-07-26", "2026-07-31"],
+  [17, "2026-08-11", "2026-08-09", "2026-08-14"],
+  [18, "2026-08-25", "2026-08-23", "2026-08-28"],
+  [19, "2026-09-08", "2026-09-06", "2026-09-11"],
+  [20, "2026-09-22", "2026-09-20", "2026-09-25"],
+  [21, "2026-10-06", "2026-10-04", "2026-10-09"],
+  [22, "2026-10-20", "2026-10-18", "2026-10-23"],
+  [23, "2026-11-03", "2026-11-01", "2026-11-06"],
+  [24, "2026-11-17", "2026-11-15", "2026-11-20"],
+  [25, "2026-12-01", "2026-11-29", "2026-12-04"],
+  [26, "2026-12-15", "2026-12-13", "2026-12-18"],
+  [27, "2026-12-24", "2026-12-27", "2026-12-31"]
+];
+function addDays(iso, n) {
+  let [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+function todayISO(date = /* @__PURE__ */ new Date()) {
+  let y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, "0"), d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function periodKey(p) {
+  return `${p.year}-PP${String(p.num).padStart(2, "0")}`;
+}
+function periodLabel(p) {
+  return p ? `Pay Period ${p.num} \xB7 ${p.year}` : "\u2014";
+}
+function extendSchedule(periods, untilYear) {
+  let out = periods.map((p) => ({ ...p })), last = out[out.length - 1];
+  for (; ; ) {
+    let ending = addDays(last.ending, 14), payment = addDays(ending, 5), year = Number(payment.slice(0, 4));
+    if (year > untilYear) break;
+    let num = year === last.year ? last.num + 1 : 1;
+    last = { year, num, processing: addDays(ending, 2), ending, payment }, out.push(last);
+  }
+  return out;
+}
+function defaultPayPeriods() {
+  let base = SCHEDULE_2026.map(([num, processing, ending, payment]) => ({
+    year: 2026,
+    num,
+    processing,
+    ending,
+    payment
+  }));
+  return extendSchedule(base, 2027);
+}
+function findPeriod(periods, iso = todayISO()) {
+  let sorted = [...periods].sort((a, b) => a.ending.localeCompare(b.ending));
+  for (let p of sorted)
+    if (iso >= addDays(p.ending, -13) && iso <= p.ending) return p;
+  return iso < sorted[0]?.ending ? sorted[0] : sorted[sorted.length - 1];
+}
+
+// js/store.js
+var FB = "https://www.gstatic.com/firebasejs/13.5.1", DEMO = !firebaseConfig.apiKey;
+function defaultSettings() {
+  return {
+    companies: ["Euro Asia", "KTL"],
+    departments: ["Blundell Yard", "Chassis Shop", "Forklift Shop"],
+    reasons: [
+      { name: "Vacation request", requiresSupervisor: !1 },
+      { name: "Sick Call Request", requiresSupervisor: !1 },
+      { name: "Time card issue", requiresSupervisor: !0 },
+      { name: "OT approval", requiresSupervisor: !0 }
+    ],
+    supervisors: [],
+    payrollEmails: [],
+    portalUrl: "",
+    payPeriods: defaultPayPeriods(),
+    updatedAt: 0
+  };
+}
+var fb = null, listeners = /* @__PURE__ */ new Set(), LS = { settings: "ppr.settings", requests: "ppr.requests", session: "ppr.session" }, readLS = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? d;
+  } catch {
+    return d;
+  }
+}, writeLS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+async function init() {
+  if (DEMO) return;
+  let [{ initializeApp }, m, a] = await Promise.all([
+    import(`${FB}/firebase-app.js`),
+    import(`${FB}/firebase-firestore.js`),
+    import(`${FB}/firebase-auth.js`)
+  ]), app2 = initializeApp(firebaseConfig);
+  fb = { db: m.getFirestore(app2), auth: a.getAuth(app2), m, a }, await fb.auth.authStateReady();
+}
+function mergeSettings(s) {
+  return { ...defaultSettings(), ...s || {} };
+}
+async function getSettings() {
+  if (DEMO) return mergeSettings(readLS(LS.settings, null));
+  let snap = await fb.m.getDoc(fb.m.doc(fb.db, "config", "settings"));
+  return mergeSettings(snap.exists() ? snap.data() : null);
+}
+async function saveSettings(s) {
+  let data = { ...s, updatedAt: Date.now() };
+  if (DEMO) return writeLS(LS.settings, data);
+  await fb.m.setDoc(fb.m.doc(fb.db, "config", "settings"), data);
+}
+async function createRequest(req) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []), id = "r" + Math.random().toString(36).slice(2, 10);
+    return all.push({ ...req, id }), writeLS(LS.requests, all), listeners.forEach((cb) => cb(all)), id;
+  }
+  return (await fb.m.addDoc(fb.m.collection(fb.db, "requests"), req)).id;
+}
+function subscribeRequests(cb) {
+  if (DEMO) {
+    listeners.add(cb), cb(readLS(LS.requests, []));
+    let onStorage = (e) => {
+      e.key === LS.requests && cb(readLS(LS.requests, []));
+    };
+    return window.addEventListener("storage", onStorage), () => {
+      listeners.delete(cb), window.removeEventListener("storage", onStorage);
+    };
+  }
+  let q2 = fb.m.query(fb.m.collection(fb.db, "requests"), fb.m.orderBy("createdAt", "desc"));
+  return fb.m.onSnapshot(
+    q2,
+    (snap) => cb(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
+    (err) => {
+      console.error(err), cb(null, err);
+    }
+  );
+}
+async function updateRequest(id, patch, historyEntry) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []), i = all.findIndex((r) => r.id === id);
+    if (i < 0) throw new Error("Request not found");
+    return all[i] = { ...all[i], ...patch, history: [...all[i].history || [], historyEntry] }, writeLS(LS.requests, all), listeners.forEach((cb) => cb(all)), all[i];
+  }
+  await fb.m.updateDoc(fb.m.doc(fb.db, "requests", id), {
+    ...patch,
+    history: fb.m.arrayUnion(historyEntry)
+  });
+}
+async function deleteRequest(id) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []).filter((r) => r.id !== id);
+    writeLS(LS.requests, all), listeners.forEach((cb) => cb(all));
+    return;
+  }
+  await fb.m.deleteDoc(fb.m.doc(fb.db, "requests", id));
+}
+async function login(kind, password) {
+  if (DEMO) return password === DEMO_PASSWORDS[kind];
+  let email = kind === "admin" ? AUTH.adminEmail : AUTH.staffEmail;
+  try {
+    return await fb.a.signInWithEmailAndPassword(fb.auth, email, password + AUTH.passwordSuffix), !0;
+  } catch (e) {
+    return console.warn(e.code), !1;
+  }
+}
+function signedInKind() {
+  if (DEMO) return loadSession()?.kind || null;
+  let email = fb.auth.currentUser?.email;
+  return email ? email === AUTH.adminEmail ? "admin" : "staff" : null;
+}
+function saveSession(session) {
+  session ? sessionStorage.setItem(LS.session, JSON.stringify(session)) : sessionStorage.removeItem(LS.session);
+}
+function loadSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(LS.session));
+  } catch {
+    return null;
+  }
+}
+async function logout() {
+  saveSession(null), !DEMO && await fb.a.signOut(fb.auth);
+}
+function resetDemo() {
+  Object.values(LS).forEach((k) => localStorage.removeItem(k)), sessionStorage.clear();
+}
+
+// js/emails.js
+function summary(req) {
+  return [
+    `Reference:   ${req.ref}`,
+    `Request:     ${req.reason}`,
+    `Company:     ${req.company}`,
+    `Department:  ${req.dept}`,
+    `Employee #:  ${req.employeeNo}`,
+    `Employee:    ${req.employeeName}`,
+    `Email:       ${req.email}`,
+    `Pay period:  ${req.payPeriodLabel}`
+  ].join(`
+`);
+}
+function details(req) {
+  let d = String(req.details || "");
+  return d.length > 1200 ? d.slice(0, 1200) + `
+[\u2026shortened \u2014 full details are in the portal]` : d;
+}
+var uniq = (xs) => [...new Set(xs.filter(Boolean).map((x) => x.trim().toLowerCase()))];
+function buildDraft(event, req, settings, actor = "") {
+  let portal = settings.portalUrl ? settings.portalUrl.replace(/#.*$/, "") : "", supervisors = uniq((settings.supervisors || []).filter((s) => (s.depts || []).includes(req.dept)).map((s) => s.email)), payroll = uniq(settings.payrollEmails || []), subj = (s) => `${s}: ${req.reason} \u2013 ${req.employeeName} (#${req.employeeNo}) \u2013 ${req.ref}`, sign = actor ? `
+
+Thank you,
+${actor}` : `
+
+Thank you`;
+  if (event === "submitted") {
+    let to = req.requiresSupervisor && supervisors.length ? supervisors : payroll;
+    return {
+      to,
+      cc: uniq([req.email]),
+      subject: subj("Payroll update request"),
+      body: `Hello,
+
+I submitted a payroll update request. Please review it${portal ? ` in the portal: ${portal}#/dashboard` : " in the payroll portal"}.
+
+${summary(req)}
+
+Details:
+${details(req)}
+
+Thank you,
+${req.employeeName}`,
+      note: to.length ? `Send this email to let ${req.requiresSupervisor && supervisors.length ? "your supervisor" : "Payroll"} know about your request.` : "No supervisor or Payroll email is set up yet, so add the recipient yourself."
+    };
+  }
+  return event === "approved" ? {
+    to: uniq([req.email]),
+    cc: req.requiresSupervisor ? payroll : [],
+    subject: subj("Approved"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request was approved${req.requiresSupervisor ? " and sent to Payroll for processing" : ""}.${req.approvedNote ? `
+
+Note: ${req.approvedNote}` : ""}
+
+${summary(req)}${sign}`,
+    note: req.requiresSupervisor && payroll.length ? "Payroll is copied so they know it is ready to process." : ""
+  } : event === "processed" ? {
+    to: uniq([req.email]),
+    cc: [],
+    subject: subj("Processed"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request has been processed in the payroll system for ${req.payPeriodLabel}.${req.processedNote ? `
+
+Note: ${req.processedNote}` : ""}
+
+${summary(req)}${sign}`,
+    note: ""
+  } : event === "rejected" ? {
+    to: uniq([req.email]),
+    cc: [],
+    subject: subj("Not approved"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request was not approved.
+
+Reason: ${req.rejectedReason}
+
+${summary(req)}
+
+If you have questions, please contact your supervisor or Payroll.${sign}`,
+    note: ""
+  } : null;
+}
+var q = (params) => Object.entries(params).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+function mailtoLink(d) {
+  return `mailto:${d.to.map(encodeURIComponent).join(",")}?${q({ cc: d.cc.join(","), subject: d.subject, body: d.body })}`;
+}
+function gmailLink(d) {
+  return `https://mail.google.com/mail/?${q({ view: "cm", fs: "1", to: d.to.join(","), cc: d.cc.join(","), su: d.subject, body: d.body })}`;
+}
+function outlookWebLink(d) {
+  return `https://outlook.office.com/mail/deeplink/compose?${q({ to: d.to.join(","), cc: d.cc.join(","), subject: d.subject, body: d.body })}`;
+}
+
+// js/app.js
+var $ = (sel, root = document) => root.querySelector(sel), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[c]), fmtDate = (iso) => iso ? (/* @__PURE__ */ new Date(iso + "T00:00:00")).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" }) : "", fmtDateTime = (ms) => ms ? new Date(ms).toLocaleString(void 0, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "", fmtDuration = (ms) => {
+  if (ms == null || Number.isNaN(ms)) return "\u2014";
+  let h = ms / 36e5;
+  return h < 24 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} days`;
+}, avg = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null, STATUS = {
+  pending_supervisor: "Waiting for supervisor",
+  pending_payroll: "Waiting for payroll",
+  approved: "Approved \xB7 to process",
+  processed: "Processed",
+  rejected: "Rejected"
+}, badge = (s) => `<span class="badge b-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+function toast(msg) {
+  let t = $("#toast");
+  t.textContent = msg, t.classList.add("show"), clearTimeout(toast.timer), toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function makeRef() {
+  let d = /* @__PURE__ */ new Date(), ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`, abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = "";
+  for (let i = 0; i < 4; i++) r += abc[Math.floor(Math.random() * abc.length)];
+  return `PR-${ymd}-${r}`;
+}
+function download(name, text, type) {
+  let blob = new Blob([text], { type }), a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a), a.click(), setTimeout(() => {
+    URL.revokeObjectURL(a.href), a.remove();
+  }, 500);
+}
+var state = {
+  settings: null,
+  requests: [],
+  requestsError: null,
+  session: null,
+  // { kind: 'staff'|'admin', role: 'payroll'|'supervisor'|'admin', supervisorId, name }
+  tab: "requests",
+  filters: { period: null, status: "action", reason: "", dept: "", q: "" },
+  kpiPeriod: null,
+  draft: null,
+  unsub: null
+}, app = () => $("#app"), isPayroll = () => ["payroll", "admin"].includes(state.session?.role), isAdmin = () => state.session?.role === "admin", currentPeriod = () => findPeriod(state.settings.payPeriods, todayISO()), actorName = () => state.session?.name || "Staff", supervisor = () => state.settings.supervisors.find((s) => s.id === state.session?.supervisorId);
+function renderLogos() {
+  $("#logos").innerHTML = COMPANY_LOGOS.map((l, i) => `${i ? '<span class="sep"></span>' : ""}<img src="${esc(l.src)}" alt="${esc(l.name)}" data-alt-class="${i ? "alt" : ""}">`).join(""), $("#logos").querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => {
+      let span = document.createElement("span");
+      span.className = `logo-text ${img.dataset.altClass}`, span.textContent = img.alt, img.replaceWith(span);
+    }, { once: !0 });
+  });
+}
+function renderNav() {
+  let s = state.session, route2 = location.hash.replace(/^#/, "") || "/", html = "";
+  if (s && route2 !== "/") {
+    let roleName = s.role === "supervisor" ? `Supervisor \xB7 ${esc(s.name)}` : s.role === "admin" ? "Main Admin" : `Payroll Admin${s.name && s.name !== "Payroll Admin" ? " \xB7 " + esc(s.name) : ""}`;
+    html += `<span class="who">${roleName}</span><button class="btn btn-sm" data-action="logout">Sign out</button>`;
+  } else route2 === "/" ? html += '<a class="btn btn-sm btn-ghost" href="#/dashboard">Staff sign in</a>' : html += '<a class="btn btn-sm btn-ghost" href="#/">Request form</a>';
+  $("#topnav").innerHTML = html;
+}
+async function route() {
+  let r = location.hash.replace(/^#/, "") || "/";
+  if (closeModal(), r === "/" || r === "") renderForm();
+  else if (r === "/dashboard" || r === "/admin") {
+    let wantAdmin = r === "/admin", s = state.session;
+    s && signedInKind() === s.kind && (!wantAdmin || s.kind === "admin") ? renderDashboard() : renderLogin(wantAdmin ? "admin" : "staff");
+  } else {
+    location.hash = "#/";
+    return;
+  }
+  renderNav();
+}
+function renderForm() {
+  stopListening();
+  let st = state.settings, p = currentPeriod(), opt = (xs) => xs.map((x) => `<option>${esc(x)}</option>`).join("");
+  app().innerHTML = `
+  <div class="form-wrap">
+    <div class="form-head">
+      <h1>Payroll update request</h1>
+      <p>Fill in the form and submit. Your email app then opens with a message to your supervisor or Payroll, ready to send. You will get an email when your request is approved and when it is processed.</p>
+    </div>
+    <div class="period-banner">
+      <span>Current: <b>${esc(periodLabel(p))}</b></span>
+      <span>Period ending <b>${esc(fmtDate(p.ending))}</b></span>
+      <span>Processing <b>${esc(fmtDate(p.processing))}</b></span>
+      <span>Pay date <b>${esc(fmtDate(p.payment))}</b></span>
+    </div>
+    <form class="card card-pad stack" id="req-form" novalidate>
+      <div class="grid-2">
+        <label class="field"><span>Company</span>
+          <select name="company" required><option value="">Select company\u2026</option>${opt(st.companies)}</select></label>
+        <label class="field"><span>Department</span>
+          <select name="dept" required><option value="">Select department\u2026</option>${opt(st.departments)}</select></label>
+      </div>
+      <div class="grid-2">
+        <label class="field"><span>Employee #</span>
+          <input type="text" name="employeeNo" required autocomplete="off" inputmode="numeric"></label>
+        <label class="field"><span>Employee name</span>
+          <input type="text" name="employeeName" required autocomplete="name"></label>
+      </div>
+      <label class="field"><span>Email <em>(Outlook, Gmail or any email \u2014 for status updates)</em></span>
+        <input type="email" name="email" required autocomplete="email"></label>
+      <div class="field"><span>Request reason</span>
+        <div class="reason-grid" role="radiogroup">
+          ${st.reasons.map((r, i) => `
+          <label class="reason-tile">
+            <input type="radio" name="reason" value="${esc(r.name)}"  required>
+            <span class="tile"><b>${esc(r.name)}</b><small>${r.requiresSupervisor ? "Reviewed by your supervisor, then Payroll" : "Sent to Payroll"}</small></span>
+          </label>`).join("")}
+        </div>
+      </div>
+      <label class="field"><span>Details <em>(dates, hours, what needs fixing \u2014 you can copy and paste here)</em></span>
+        <textarea name="details" required maxlength="8000" placeholder="Example: Forgot to punch out on Dec 14. Worked 7:00 AM \u2013 3:30 PM."></textarea></label>
+      <div class="form-actions">
+        <span class="error-text" id="form-error"></span>
+        <button class="btn btn-primary btn-lg" type="submit">Submit request</button>
+      </div>
+    </form>
+  </div>`, $("#req-form").addEventListener("submit", submitForm);
+}
+async function submitForm(e) {
+  e.preventDefault();
+  let f = e.target, data = Object.fromEntries(new FormData(f)), err = $("#form-error"), missing = [];
+  if (data.company || missing.push("company"), data.dept || missing.push("department"), data.employeeNo?.trim() || missing.push("employee #"), data.employeeName?.trim() || missing.push("name"), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "") || missing.push("a valid email"), data.reason || missing.push("request reason"), data.details?.trim() || missing.push("details"), missing.length) {
+    err.textContent = `Please add ${missing.join(", ")}.`;
+    return;
+  }
+  err.textContent = "";
+  let reason = state.settings.reasons.find((r) => r.name === data.reason), p = currentPeriod(), now = Date.now(), req = {
+    ref: makeRef(),
+    company: data.company,
+    dept: data.dept,
+    employeeNo: data.employeeNo.trim(),
+    employeeName: data.employeeName.trim(),
+    email: data.email.trim().toLowerCase(),
+    reason: data.reason,
+    details: data.details.trim(),
+    requiresSupervisor: !!reason?.requiresSupervisor,
+    status: reason?.requiresSupervisor ? "pending_supervisor" : "pending_payroll",
+    payPeriodKey: periodKey(p),
+    payPeriodLabel: periodLabel(p),
+    createdAt: now,
+    history: [{ at: now, by: data.employeeName.trim(), role: "employee", action: "Submitted" }]
+  }, btn = f.querySelector("button[type=submit]");
+  btn.disabled = !0, btn.textContent = "Submitting\u2026";
+  try {
+    await createRequest(req), app().innerHTML = `
+    <div class="form-wrap"><div class="card success">
+      <div class="check">\u2713</div>
+      <h1>Request submitted</h1>
+      <div class="ref">${esc(req.ref)}</div>
+      <p class="muted">Logged in ${esc(req.payPeriodLabel)}. ${req.requiresSupervisor ? "Your supervisor will review it first." : "Payroll will review it."}</p>
+      <div style="text-align:left;margin-top:24px">${draftPanel(buildDraft("submitted", req, portalSettings(), req.employeeName))}</div>
+      <p style="margin-top:24px"><button class="btn" data-action="new-request">Submit another request</button></p>
+    </div></div>`, window.scrollTo(0, 0), openDraft();
+  } catch (ex) {
+    console.error(ex), err.textContent = "Could not submit. Please check your connection and try again.", btn.disabled = !1, btn.textContent = "Submit request";
+  }
+}
+function renderLogin(kind) {
+  stopListening(), app().innerHTML = `
+  <div class="login card card-pad">
+    <h1>${kind === "admin" ? "Main Admin sign in" : "Dashboard sign in"}</h1>
+    <p class="muted small">${kind === "admin" ? "Manage supervisors, departments, pay periods and settings." : "For supervisors and Payroll Admin."}</p>
+    <form id="login-form" class="stack" style="margin-top:16px">
+      <label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required autofocus></label>
+      <span class="error-text" id="login-error"></span>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+    <p class="small muted" style="margin-top:16px">${kind === "admin" ? '<a href="#/dashboard">Supervisor / Payroll sign in</a>' : '<a href="#/admin">Main Admin sign in</a>'}</p>
+  </div>`, $("#login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let pw = e.target.pw.value, btn = e.target.querySelector("button");
+    btn.disabled = !0;
+    let ok = await login(kind, pw);
+    if (btn.disabled = !1, !ok) {
+      $("#login-error").textContent = "Wrong password.";
+      return;
+    }
+    kind === "admin" ? (state.session = { kind: "admin", role: "admin", name: "Main Admin" }, saveSession(state.session), location.hash = "#/admin", route()) : renderRolePicker();
+  });
+}
+function renderRolePicker() {
+  let sups = state.settings.supervisors;
+  app().innerHTML = `
+  <div class="login card card-pad">
+    <h1>Who is signing in?</h1>
+    <p class="muted small">Pick your role to see the right requests.</p>
+    <div class="role-list">
+      <div class="card" style="padding:12px 14px">
+        <label class="field"><span>Payroll Admin <em>\u2014 your name (optional)</em></span>
+          <div class="add-row"><input type="text" id="payroll-name" placeholder="Payroll Admin">
+          <button class="btn btn-primary" data-action="pick-payroll">Continue</button></div></label>
+      </div>
+      <div class="section-label">Supervisors</div>
+      ${sups.length ? sups.map((s) => `<button class="btn role-btn" data-action="pick-supervisor" data-id="${esc(s.id)}">${esc(s.name)} <small>${esc((s.depts || []).join(", ") || "No department")}</small></button>`).join("") : '<p class="muted small">No supervisors yet. The Main Admin adds them on the Admin page.</p>'}
+    </div>
+  </div>`;
+}
+function startListening() {
+  state.unsub || (state.unsub = subscribeRequests((list, err) => {
+    state.requestsError = err || null, list && (state.requests = list.sort((a, b) => b.createdAt - a.createdAt)), $("#dash-body") && renderTab(!0);
+  }));
+}
+function stopListening() {
+  state.unsub && (state.unsub(), state.unsub = null);
+}
+function visibleRequests() {
+  if (state.session.role === "supervisor") {
+    let depts = supervisor()?.depts || [];
+    return state.requests.filter((r) => r.requiresSupervisor && depts.includes(r.dept));
+  }
+  return state.requests;
+}
+function needsMyAction(r) {
+  return state.session.role === "supervisor" ? r.status === "pending_supervisor" : ["pending_payroll", "approved"].includes(r.status);
+}
+function renderDashboard() {
+  state.filters.period || (state.filters.period = periodKey(currentPeriod())), state.kpiPeriod || (state.kpiPeriod = `year:${currentPeriod().year}`), !isPayroll() && state.tab !== "requests" && (state.tab = "requests"), !isAdmin() && state.tab === "settings" && (state.tab = "requests");
+  let s = state.session, title = s.role === "supervisor" ? "Supervisor dashboard" : s.role === "admin" ? "Main Admin" : "Payroll Admin dashboard", sub = s.role === "supervisor" ? `Time card and OT requests for ${esc((supervisor()?.depts || []).join(", ") || "no departments yet")}` : "All requests, tracked by pay period";
+  app().innerHTML = `
+    <div class="dash-head">
+      <div><h1>${title}</h1><p class="muted" style="margin:4px 0 0">${sub}</p></div>
+      <div class="muted small">Current: <b>${esc(periodLabel(currentPeriod()))}</b> \xB7 processing ${esc(fmtDate(currentPeriod().processing))}</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab ${state.tab === "requests" ? "active" : ""}" data-tab="requests">Requests</button>
+      ${isPayroll() ? `<button class="tab ${state.tab === "kpi" ? "active" : ""}" data-tab="kpi">KPI and Reports</button>` : ""}
+      ${isAdmin() ? `<button class="tab ${state.tab === "settings" ? "active" : ""}" data-tab="settings">Admin settings</button>` : ""}
+    </div>
+    <div id="dash-body"></div>`, startListening(), renderTab();
+}
+function renderTab(fromData = !1) {
+  state.tab === "requests" ? renderRequestsTab(fromData) : state.tab === "kpi" ? renderKpiTab() : state.tab === "settings" && !fromData && renderSettingsTab();
+}
+function periodOptions(selected, { includeAll = !0, includeYears = !1 } = {}) {
+  let pp = [...state.settings.payPeriods].sort((a, b) => b.ending.localeCompare(a.ending)), today = todayISO(), years = [...new Set(pp.map((p) => p.year))], html = "";
+  return includeAll && (html += `<option value="all" ${selected === "all" ? "selected" : ""}>All pay periods</option>`), includeYears && (html += years.map((y) => `<option value="year:${y}" ${selected === `year:${y}` ? "selected" : ""}>All of ${y}</option>`).join("")), html += pp.filter((p) => p.ending <= addMonths(today) || periodKey(p) === selected).map((p) => `<option value="${periodKey(p)}" ${selected === periodKey(p) ? "selected" : ""}>${esc(periodLabel(p))} (ends ${esc(fmtDate(p.ending))})</option>`).join(""), html;
+}
+function addMonths(iso) {
+  let d = /* @__PURE__ */ new Date(iso + "T00:00:00");
+  return d.setMonth(d.getMonth() + 1), todayISO(d);
+}
+function matchesPeriod(r, sel) {
+  return !sel || sel === "all" ? !0 : sel.startsWith("year:") ? r.payPeriodKey?.startsWith(sel.slice(5) + "-") : r.payPeriodKey === sel;
+}
+function renderRequestsTab(fromData) {
+  let body = $("#dash-body"), f = state.filters, base = visibleRequests(), inPeriod = base.filter((r) => matchesPeriod(r, f.period)), actionAll = base.filter(needsMyAction), counts = {
+    action: actionAll.length,
+    pending_supervisor: inPeriod.filter((r) => r.status === "pending_supervisor").length,
+    approved: inPeriod.filter((r) => r.status === "approved" || r.status === "pending_payroll").length,
+    processed: inPeriod.filter((r) => r.status === "processed").length,
+    rejected: inPeriod.filter((r) => r.status === "rejected").length
+  }, reasons = state.session.role === "supervisor" ? state.settings.reasons.filter((r) => r.requiresSupervisor) : state.settings.reasons, depts = state.session.role === "supervisor" ? supervisor()?.depts || [] : state.settings.departments;
+  (!fromData || !$("#req-filters")) && (body.innerHTML = `
+    <div class="counts" id="counts"></div>
+    <div class="filters" id="req-filters">
+      <select data-filter="period" aria-label="Pay period">${periodOptions(f.period)}</select>
+      <select data-filter="status" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="action">Needs my action</option>
+        ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}
+      </select>
+      <select data-filter="reason" aria-label="Reason"><option value="">All reasons</option>${reasons.map((r) => `<option>${esc(r.name)}</option>`).join("")}</select>
+      <select data-filter="dept" aria-label="Department"><option value="">All departments</option>${depts.map((d) => `<option>${esc(d)}</option>`).join("")}</select>
+      <input type="search" data-filter="q" placeholder="Search name, employee #, reference\u2026" value="${esc(f.q)}" aria-label="Search">
+    </div>
+    <div class="card table-card" id="req-table"></div>`, body.querySelector("[data-filter=status]").value = f.status, body.querySelector("[data-filter=reason]").value = f.reason, body.querySelector("[data-filter=dept]").value = f.dept);
+  let countDefs = [
+    ["action", "Needs my action"],
+    ["pending_supervisor", "Waiting for supervisor"],
+    ["approved", state.session.role === "supervisor" ? "With Payroll" : "To process"],
+    ["processed", "Processed"],
+    ["rejected", "Rejected"]
+  ];
+  $("#counts").innerHTML = countDefs.map(([k, l]) => `<button class="count ${f.status === k || k === "approved" && f.status === "approved_or_payroll" ? "active" : ""}" data-count="${k}"><span class="n">${counts[k]}</span><span class="l">${l}</span></button>`).join("");
+  let list = f.status === "action" ? actionAll : inPeriod;
+  if (f.status && f.status !== "action" && (list = f.status === "approved_or_payroll" ? list.filter((r) => r.status === "approved" || r.status === "pending_payroll") : list.filter((r) => r.status === f.status)), f.reason && (list = list.filter((r) => r.reason === f.reason)), f.dept && (list = list.filter((r) => r.dept === f.dept)), f.q) {
+    let q2 = f.q.toLowerCase();
+    list = list.filter((r) => [r.ref, r.employeeName, r.employeeNo, r.email, r.details].some((v) => String(v || "").toLowerCase().includes(q2)));
+  }
+  let table = $("#req-table");
+  if (state.requestsError) {
+    table.innerHTML = `<div class="empty">Could not load requests (${esc(state.requestsError.code || state.requestsError.message)}). Please sign out and sign in again.</div>`;
+    return;
+  }
+  if (!list.length) {
+    table.innerHTML = `<div class="empty">${f.status === "action" ? "Nothing needs your action right now." : "No requests match these filters."}</div>`;
+    return;
+  }
+  table.innerHTML = `
+  <table class="data">
+    <thead><tr><th>Reference</th><th>Submitted</th><th>Employee</th><th>Dept</th><th>Reason</th><th>Status</th><th>Pay period</th><th>Details</th></tr></thead>
+    <tbody>${list.map((r) => `
+      <tr class="clickable" data-open="${esc(r.id)}" tabindex="0">
+        <td class="ref-cell">${esc(r.ref)}</td>
+        <td>${esc(fmtDateTime(r.createdAt))}</td>
+        <td>${esc(r.employeeName)}<div class="muted small">#${esc(r.employeeNo)} \xB7 ${esc(r.company)}</div></td>
+        <td>${esc(r.dept)}</td>
+        <td>${esc(r.reason)}</td>
+        <td>${badge(r.status)}</td>
+        <td class="small">${esc(r.payPeriodLabel)}</td>
+        <td><div class="details-preview">${esc(r.details)}</div></td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+function closeModal() {
+  $("#modal-root").innerHTML = "";
+}
+function openRequest(id) {
+  let r = state.requests.find((x) => x.id === id);
+  if (!r) return;
+  let role = state.session.role, actions = [];
+  role === "supervisor" && r.status === "pending_supervisor" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve", "btn-ok"]), isPayroll() && (r.status === "pending_supervisor" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve for supervisor", "btn"]), r.status === "pending_payroll" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve", "btn-ok"]), r.status === "approved" && actions.push(["reject", "Reject", "btn-bad"], ["process", "Mark as processed", "btn-primary"]));
+  let pp = [...state.settings.payPeriods].sort((a, b) => b.ending.localeCompare(a.ending));
+  $("#modal-root").innerHTML = `
+  <div class="modal-backdrop" data-action="close-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <div class="modal-head">
+        <div><h2 id="m-title">${esc(r.reason)} \xB7 ${esc(r.employeeName)}</h2><div class="muted small" style="margin-top:4px">${esc(r.ref)} \xB7 submitted ${esc(fmtDateTime(r.createdAt))}</div></div>
+        <div class="row">${badge(r.status)}<button class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">\u2715</button></div>
+      </div>
+      <div class="modal-body">
+        <dl class="kv">
+          <dt>Company</dt><dd>${esc(r.company)}</dd>
+          <dt>Department</dt><dd>${esc(r.dept)}</dd>
+          <dt>Employee #</dt><dd>${esc(r.employeeNo)}</dd>
+          <dt>Email</dt><dd>${esc(r.email)}</dd>
+          <dt>Pay period</dt><dd>${isPayroll() ? `<select id="m-period" style="max-width:320px;padding:6px 8px">${pp.map((p) => `<option value="${periodKey(p)}" ${periodKey(p) === r.payPeriodKey ? "selected" : ""}>${esc(periodLabel(p))} (ends ${esc(fmtDate(p.ending))})</option>`).join("")}</select>` : esc(r.payPeriodLabel)}</dd>
+          <dt>Route</dt><dd>${r.requiresSupervisor ? "Supervisor \u2192 Payroll" : "Payroll"}</dd>
+        </dl>
+        <div class="section-label">Details</div>
+        <div class="details-box">${esc(r.details)}</div>
+        ${r.status === "rejected" ? `<div class="section-label">Rejection reason (${esc(r.rejectedBy)})</div><div class="details-box reject-box">${esc(r.rejectedReason)}</div>` : ""}
+        <div class="section-label">History</div>
+        <ul class="timeline">${(r.history || []).map((h) => `<li><b>${esc(h.action)}</b> by ${esc(h.by)} <span class="muted small">\xB7 ${esc(fmtDateTime(h.at))}</span>${h.note ? `<div class="muted small">${esc(h.note)}</div>` : ""}</li>`).join("")}</ul>
+        <div id="m-note-wrap" hidden>
+          <label class="field" style="margin-top:12px"><span id="m-note-label">Note</span><textarea id="m-note" style="min-height:90px"></textarea></label>
+          <span class="error-text" id="m-error"></span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        ${isAdmin() ? `<button class="btn btn-sm btn-ghost btn-bad" data-action="delete-request" data-id="${esc(r.id)}" style="margin-right:auto">Delete</button>` : ""}
+        ${actions.map(([a, l, c]) => `<button class="btn ${c}" data-req-action="${a}" data-id="${esc(r.id)}">${l}</button>`).join("")}
+        ${actions.length ? "" : '<button class="btn" data-action="close-modal">Close</button>'}
+      </div>
+    </div>
+  </div>`;
+  let sel = $("#m-period");
+  sel && sel.addEventListener("change", async () => {
+    let p = state.settings.payPeriods.find((x) => periodKey(x) === sel.value);
+    await updateRequest(
+      r.id,
+      { payPeriodKey: periodKey(p), payPeriodLabel: periodLabel(p) },
+      { at: Date.now(), by: actorName(), role: state.session.role, action: `Moved to ${periodLabel(p)}` }
+    ), toast("Pay period updated");
+  });
+}
+var pendingAction = null;
+async function requestAction(action, id) {
+  let r = state.requests.find((x) => x.id === id), wrap = $("#m-note-wrap"), note = $("#m-note");
+  if (pendingAction !== `${action}:${id}`) {
+    pendingAction = `${action}:${id}`, wrap.hidden = !1, $("#m-note-label").innerHTML = action === "reject" ? "Reason for rejection <em>(sent to the employee)</em>" : "Note <em>(optional, included in the employee's email)</em>", document.querySelectorAll("[data-req-action]").forEach((b) => {
+      b.textContent = b.dataset.reqAction === action ? `Confirm ${b.textContent.replace(/^Confirm /, "").toLowerCase()}` : b.textContent.replace(/^Confirm /, "");
+    }), note.focus();
+    return;
+  }
+  let text = note.value.trim();
+  if (action === "reject" && !text) {
+    $("#m-error").textContent = "Please enter a reason for the rejection.";
+    return;
+  }
+  let now = Date.now(), by = actorName(), patch, event, label;
+  action === "approve" ? (patch = { status: "approved", approvedBy: by, approvedAt: now, approvedNote: text, approvedRole: state.session.role }, r.requiresSupervisor && (patch.supervisorAt = now), event = "approved", label = "Approved") : action === "process" ? (patch = { status: "processed", processedBy: by, processedAt: now, processedNote: text }, event = "processed", label = "Processed in payroll") : (patch = { status: "rejected", rejectedBy: by, rejectedAt: now, rejectedReason: text, rejectedRole: state.session.role }, r.requiresSupervisor && r.status === "pending_supervisor" && (patch.supervisorAt = now), event = "rejected", label = "Rejected"), document.querySelectorAll(".modal-foot button").forEach((b) => {
+    b.disabled = !0;
+  });
+  try {
+    await updateRequest(id, patch, { at: now, by, role: state.session.role, action: label, note: text }), pendingAction = null, showDraftModal(label, buildDraft(event, { ...r, ...patch }, portalSettings(), by));
+  } catch (ex) {
+    console.error(ex), $("#m-error").textContent = "Could not save. Please try again.", document.querySelectorAll(".modal-foot button").forEach((b) => {
+      b.disabled = !1;
+    });
+  }
+}
+function portalSettings() {
+  return { ...state.settings, portalUrl: state.settings.portalUrl || location.href };
+}
+function draftPanel(d) {
+  return d ? `
+  <div class="draft card" id="draft">
+    <div class="draft-head"><b>Send the email</b><span class="muted small">${esc(d.note || "Your email app opens with this filled in. Check it and press Send.")}</span></div>
+    <dl class="kv">
+      <dt>To</dt><dd>${esc(d.to.join(", ") || "\u2014 add the recipient \u2014")}</dd>
+      ${d.cc.length ? `<dt>CC</dt><dd>${esc(d.cc.join(", "))}</dd>` : ""}
+      <dt>Subject</dt><dd>${esc(d.subject)}</dd>
+    </dl>
+    <pre class="details-box draft-body">${esc(d.body)}</pre>
+    <div class="row" style="margin-top:12px">
+      <a class="btn btn-primary" id="draft-mailto" href="${esc(mailtoLink(d))}">Open in my email app</a>
+      <a class="btn" href="${esc(outlookWebLink(d))}" target="_blank" rel="noopener">Outlook on the web</a>
+      <a class="btn" href="${esc(gmailLink(d))}" target="_blank" rel="noopener">Gmail</a>
+      <button class="btn btn-ghost" data-action="copy-draft">Copy text</button>
+    </div>
+  </div>` : "";
+}
+function openDraft() {
+  let a = $("#draft-mailto");
+  a && (window.location.href = a.href);
+}
+function showDraftModal(label, d) {
+  $("#modal-root").innerHTML = `
+  <div class="modal-backdrop" data-action="close-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <div class="modal-head"><div><h2 id="d-title">${esc(label)}</h2><div class="muted small" style="margin-top:4px">Saved. Now send the email to let them know.</div></div>
+        <button class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">\u2715</button></div>
+      <div class="modal-body">${draftPanel(d)}</div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">Done</button></div>
+    </div>
+  </div>`, openDraft();
+}
+function hbars(entries) {
+  let max = Math.max(1, ...entries.map(([, v]) => v));
+  return entries.length ? entries.map(([k, v]) => `<div class="hbar"><span title="${esc(k)}">${esc(k)}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><span class="num">${v}</span></div>`).join("") : '<p class="muted small">No data yet.</p>';
+}
+var countBy = (list, fn, keys) => {
+  let m = new Map((keys || []).map((k) => [k, 0]));
+  return list.forEach((r) => {
+    let k = fn(r);
+    m.set(k, (m.get(k) || 0) + 1);
+  }), [...m.entries()];
+};
+function renderKpiTab() {
+  let body = $("#dash-body"), sel = state.kpiPeriod, list = state.requests.filter((r) => matchesPeriod(r, sel)), done = list.filter((r) => r.status === "processed"), rejected = list.filter((r) => r.status === "rejected"), open = list.filter((r) => ["pending_supervisor", "pending_payroll", "approved"].includes(r.status)), decided = done.length + rejected.length + list.filter((r) => r.status === "approved").length, avgProcess = avg(done.filter((r) => r.processedAt).map((r) => r.processedAt - r.createdAt)), avgSup = avg(list.filter((r) => r.requiresSupervisor && r.supervisorAt).map((r) => r.supervisorAt - r.createdAt)), overdue = open.filter((r) => {
+    let p = state.settings.payPeriods.find((x) => periodKey(x) === r.payPeriodKey);
+    return p && todayISO() > p.processing;
+  }), year = sel.startsWith("year:") ? Number(sel.slice(5)) : Number(sel.split("-")[0] || currentPeriod().year) || currentPeriod().year, perPeriod = state.settings.payPeriods.filter((p) => p.year === year).sort((a, b) => a.num - b.num).map((p) => [p, state.requests.filter((r) => r.payPeriodKey === periodKey(p)).length]), maxPP = Math.max(1, ...perPeriod.map(([, v]) => v)), curKey = periodKey(currentPeriod());
+  body.innerHTML = `
+  <div class="row" style="margin-bottom:16px">
+    <select id="kpi-period" style="max-width:340px">${periodOptions(sel, { includeAll: !0, includeYears: !0 })}</select>
+    <span class="spacer"></span>
+    <button class="btn" data-action="csv-period">Download pay period report (CSV)</button>
+    <button class="btn" data-action="backup">Full backup</button>
+  </div>
+  <div class="kpi-tiles">
+    <div class="card kpi"><div class="v">${list.length}</div><div class="l">Requests</div><div class="s">${open.length} open</div></div>
+    <div class="card kpi"><div class="v">${done.length}</div><div class="l">Processed</div><div class="s">${list.length ? Math.round(done.length / list.length * 100) : 0}% of requests</div></div>
+    <div class="card kpi"><div class="v">${decided ? Math.round(rejected.length / decided * 100) : 0}%</div><div class="l">Rejection rate</div><div class="s">${rejected.length} rejected</div></div>
+    <div class="card kpi"><div class="v">${overdue.length}</div><div class="l">Open past processing date</div><div class="s">Needs follow-up</div></div>
+    <div class="card kpi"><div class="v">${fmtDuration(avgProcess)}</div><div class="l">Avg. submit \u2192 processed</div></div>
+    <div class="card kpi"><div class="v">${fmtDuration(avgSup)}</div><div class="l">Avg. supervisor response</div></div>
+    <div class="card kpi"><div class="v">${list.filter((r) => r.status === "pending_supervisor").length}</div><div class="l">Waiting for supervisor</div></div>
+    <div class="card kpi"><div class="v">${list.filter((r) => ["pending_payroll", "approved"].includes(r.status)).length}</div><div class="l">Waiting for Payroll</div></div>
+  </div>
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h3>Requests per pay period \xB7 ${year}</h3>
+    <div class="cols">${perPeriod.map(([p, v]) => `<div class="col" title="${esc(periodLabel(p))}: ${v}"><div class="bar ${periodKey(p) === curKey ? "current" : ""}" style="height:${v / maxPP * 100}%">${v ? `<span>${v}</span>` : ""}</div><div class="x">${p.num}</div></div>`).join("")}</div>
+    <p class="muted small" style="margin:8px 0 0">Pay period number. The current period is highlighted.</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="card chart-card"><h3>By request reason</h3>${hbars(countBy(list, (r) => r.reason, state.settings.reasons.map((r) => r.name)))}</div>
+    <div class="card chart-card"><h3>By department</h3>${hbars(countBy(list, (r) => r.dept, state.settings.departments))}</div>
+    <div class="card chart-card"><h3>By status</h3>${hbars(countBy(list, (r) => STATUS[r.status] || r.status, Object.values(STATUS)))}</div>
+    <div class="card chart-card"><h3>By company</h3>${hbars(countBy(list, (r) => r.company, state.settings.companies))}</div>
+  </div>
+  ${overdue.length ? `<div class="card table-card"><table class="data"><thead><tr><th colspan="5">Open requests past their processing date</th></tr></thead><tbody>${overdue.map((r) => `<tr class="clickable" data-open="${esc(r.id)}"><td class="ref-cell">${esc(r.ref)}</td><td>${esc(r.employeeName)}</td><td>${esc(r.reason)}</td><td>${badge(r.status)}</td><td class="small">${esc(r.payPeriodLabel)}</td></tr>`).join("")}</tbody></table></div>` : ""}`, $("#kpi-period").addEventListener("change", (e) => {
+    state.kpiPeriod = e.target.value, renderKpiTab();
+  });
+}
+function toCSV(list) {
+  let cols = [
+    ["Reference", (r) => r.ref],
+    ["Pay period", (r) => r.payPeriodLabel],
+    ["Submitted", (r) => fmtDateTime(r.createdAt)],
+    ["Company", (r) => r.company],
+    ["Department", (r) => r.dept],
+    ["Employee #", (r) => r.employeeNo],
+    ["Employee name", (r) => r.employeeName],
+    ["Email", (r) => r.email],
+    ["Reason", (r) => r.reason],
+    ["Status", (r) => STATUS[r.status] || r.status],
+    ["Details", (r) => r.details],
+    ["Approved by", (r) => r.approvedBy],
+    ["Approved at", (r) => fmtDateTime(r.approvedAt)],
+    ["Processed by", (r) => r.processedBy],
+    ["Processed at", (r) => fmtDateTime(r.processedAt)],
+    ["Rejected by", (r) => r.rejectedBy],
+    ["Rejection reason", (r) => r.rejectedReason],
+    ["History", (r) => (r.history || []).map((h) => `${fmtDateTime(h.at)} ${h.action} (${h.by})${h.note ? ": " + h.note : ""}`).join(" | ")]
+  ], cell = (v) => {
+    let s = String(v ?? "");
+    return /^[=+\-@]/.test(s) && (s = "'" + s), `"${s.replace(/"/g, '""')}"`;
+  };
+  return "\uFEFF" + [cols.map(([h]) => cell(h)).join(","), ...list.map((r) => cols.map(([, fn]) => cell(fn(r))).join(","))].join(`\r
+`);
+}
+function downloadPeriodCSV() {
+  let sel = state.kpiPeriod, list = state.requests.filter((r) => matchesPeriod(r, sel)).sort((a, b) => a.createdAt - b.createdAt), name = sel === "all" ? "all" : sel.replace("year:", "");
+  download(`payroll-requests-${name}.csv`, toCSV(list), "text/csv;charset=utf-8");
+}
+function downloadBackup() {
+  let data = { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: state.settings, requests: state.requests };
+  download(`payroll-portal-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), "application/json"), download(`payroll-requests-all-${todayISO()}.csv`, toCSV([...state.requests].sort((a, b) => a.createdAt - b.createdAt)), "text/csv;charset=utf-8");
+}
+function renderSettingsTab() {
+  state.draft || (state.draft = structuredClone(state.settings));
+  let d = state.draft, years = [...new Set(d.payPeriods.map((p) => p.year))].sort();
+  (!state.ppYear || !years.includes(state.ppYear)) && (state.ppYear = currentPeriod().year);
+  let chipList = (key) => `
+    <div class="chips">${d[key].map((v, i) => `<span class="chip">${esc(v)}<button data-action="chip-del" data-key="${key}" data-i="${i}" aria-label="Remove ${esc(v)}">\xD7</button></span>`).join("") || '<span class="muted small">None yet</span>'}</div>
+    <div class="add-row"><input type="${key === "payrollEmails" ? "email" : "text"}" data-add-input="${key}" placeholder="Add\u2026"><button class="btn btn-sm" data-action="chip-add" data-key="${key}">Add</button></div>`;
+  $("#dash-body").innerHTML = `
+  <div class="settings-grid">
+    <div class="card set-card"><h3>Companies</h3><p>Shown in the request form.</p>${chipList("companies")}</div>
+    <div class="card set-card"><h3>Departments</h3><p>Shown in the request form and used to route requests to supervisors.</p>${chipList("departments")}</div>
+
+    <div class="card set-card wide"><h3>Supervisors</h3><p>Each supervisor sees and approves Time card and OT requests for the departments ticked. Their email is filled in when an employee sends a Time card or OT request.</p>
+      <table class="edit"><thead><tr><th style="width:24%">Name</th><th style="width:28%">Email</th><th>Departments</th><th></th></tr></thead><tbody>
+      ${d.supervisors.map((s, i) => `<tr>
+        <td><input type="text" data-sup="${i}" data-field="name" value="${esc(s.name)}"></td>
+        <td><input type="email" data-sup="${i}" data-field="email" value="${esc(s.email)}"></td>
+        <td><div class="dept-checks">${d.departments.map((dep) => `<label><input type="checkbox" data-sup="${i}" data-dept="${esc(dep)}" ${(s.depts || []).includes(dep) ? "checked" : ""}>${esc(dep)}</label>`).join("")}</div></td>
+        <td><button class="btn btn-sm btn-ghost btn-bad" data-action="sup-del" data-i="${i}">Remove</button></td></tr>`).join("")}
+      </tbody></table>
+      <button class="btn btn-sm" data-action="sup-add" style="margin-top:10px">+ Add supervisor</button>
+    </div>
+
+    <div class="card set-card"><h3>Payroll Admin emails</h3><p>Filled in as the recipient for vacation / sick call emails, and copied when a supervisor approves.</p>${chipList("payrollEmails")}</div>
+
+    <div class="card set-card"><h3>Request reasons</h3><p>Ticked reasons go to the supervisor first; the others go straight to Payroll.</p>
+      <table class="edit"><thead><tr><th>Reason</th><th>Supervisor first</th><th></th></tr></thead><tbody>
+      ${d.reasons.map((r, i) => `<tr><td><input type="text" data-reason="${i}" value="${esc(r.name)}"></td><td><input type="checkbox" data-reason-sup="${i}" ${r.requiresSupervisor ? "checked" : ""} aria-label="Supervisor first"></td><td><button class="btn btn-sm btn-ghost btn-bad" data-action="reason-del" data-i="${i}">Remove</button></td></tr>`).join("")}
+      </tbody></table>
+      <button class="btn btn-sm" data-action="reason-add" style="margin-top:10px">+ Add reason</button>
+    </div>
+
+    <div class="card set-card wide"><h3>Portal web address</h3><p>Put in the emails so supervisors and Payroll can click straight to the dashboard.</p>
+      <label class="field"><input type="url" id="set-url" value="${esc(d.portalUrl)}" placeholder="https://yourname.github.io/payroll-portal/"></label>
+    </div>
+
+    <div class="card set-card wide"><h3>Pay period schedule</h3><p>Biweekly. A request is logged in the period whose 14 days include its submission date. Adjust dates for holidays here.</p>
+      <div class="row" style="margin-bottom:10px">
+        <select id="pp-year" style="max-width:140px">${years.map((y) => `<option ${y === state.ppYear ? "selected" : ""}>${y}</option>`).join("")}</select>
+        <button class="btn btn-sm" data-action="pp-extend">+ Add ${years[years.length - 1] + 1}</button>
+      </div>
+      <div class="table-card"><table class="edit"><thead><tr><th>Pay period</th><th>Processing date</th><th>Period ending</th><th>Payment date</th></tr></thead><tbody>
+      ${d.payPeriods.map((p, i) => p.year !== state.ppYear ? "" : `<tr><td><b>${p.num}</b></td>
+        <td><input type="date" data-pp="${i}" data-field="processing" value="${p.processing}"></td>
+        <td><input type="date" data-pp="${i}" data-field="ending" value="${p.ending}"></td>
+        <td><input type="date" data-pp="${i}" data-field="payment" value="${p.payment}"></td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+
+    ${DEMO ? `<div class="card set-card wide"><h3>Demo data</h3><p>Demo mode keeps everything in this browser only.</p>
+      <button class="btn btn-sm btn-bad" data-action="reset-demo">Clear all demo data</button></div>` : ""}
+  </div>
+  <div class="save-bar">
+    <span class="muted small" id="save-status">${d.updatedAt ? `Last published ${esc(fmtDateTime(d.updatedAt))}` : "Using default settings"}</span>
+    <span class="spacer"></span>
+    <button class="btn" data-action="discard">Discard changes</button>
+    <button class="btn btn-primary" data-action="save-settings">Save and publish</button>
+  </div>`;
+}
+function readSettingsInputs() {
+  let d = state.draft;
+  document.querySelectorAll("[data-sup][data-field]").forEach((el) => {
+    d.supervisors[el.dataset.sup][el.dataset.field] = el.value.trim();
+  }), d.supervisors.forEach((s, i) => {
+    s.depts = [...document.querySelectorAll(`[data-sup="${i}"][data-dept]`)].filter((c) => c.checked).map((c) => c.dataset.dept);
+  }), document.querySelectorAll("[data-reason]").forEach((el) => {
+    d.reasons[el.dataset.reason].name = el.value.trim();
+  }), document.querySelectorAll("[data-reason-sup]").forEach((el) => {
+    d.reasons[el.dataset.reasonSup].requiresSupervisor = el.checked;
+  }), document.querySelectorAll("[data-pp]").forEach((el) => {
+    el.value && (d.payPeriods[el.dataset.pp][el.dataset.field] = el.value);
+  });
+  let url = $("#set-url");
+  url && (d.portalUrl = url.value.trim());
+}
+async function saveSettings2() {
+  readSettingsInputs();
+  let d = state.draft;
+  d.supervisors = d.supervisors.filter((s) => s.name), d.reasons = d.reasons.filter((r) => r.name);
+  let btn = document.querySelector("[data-action=save-settings]");
+  btn.disabled = !0;
+  try {
+    await saveSettings(d), state.settings = structuredClone({ ...d, updatedAt: Date.now() }), state.draft = null, renderSettingsTab(), toast("Saved and published live");
+  } catch (ex) {
+    console.error(ex), btn.disabled = !1, toast("Could not save \u2014 are you signed in as Main Admin?");
+  }
+}
+document.addEventListener("click", async (e) => {
+  let t = e.target.closest("[data-action],[data-tab],[data-open],[data-count],[data-req-action]");
+  if (!t) return;
+  if (t.dataset.tab) {
+    state.tab === "settings" && state.draft && readSettingsInputs(), state.tab = t.dataset.tab, renderDashboard();
+    return;
+  }
+  if (t.dataset.open) {
+    pendingAction = null, openRequest(t.dataset.open);
+    return;
+  }
+  if (t.dataset.count) {
+    let k = t.dataset.count;
+    state.filters.status = k === "approved" ? "approved_or_payroll" : k;
+    let sel = document.querySelector("[data-filter=status]");
+    sel && (sel.value = k === "approved" ? "" : k), renderRequestsTab(!0);
+    return;
+  }
+  if (t.dataset.reqAction) {
+    requestAction(t.dataset.reqAction, t.dataset.id);
+    return;
+  }
+  let a = t.dataset.action;
+  if (a === "close-modal") {
+    if (t.classList.contains("modal-backdrop") && e.target !== t) return;
+    closeModal(), pendingAction = null;
+    return;
+  }
+  if (a === "logout") {
+    stopListening(), await logout(), state.session = null, state.draft = null, state.tab = "requests", location.hash = "#/dashboard", route();
+    return;
+  }
+  if (a === "new-request") {
+    renderForm();
+    return;
+  }
+  if (a === "pick-payroll") {
+    let name = $("#payroll-name").value.trim() || "Payroll Admin";
+    state.session = { kind: "staff", role: "payroll", name }, state.filters.status = "action", saveSession(state.session), renderDashboard(), renderNav();
+    return;
+  }
+  if (a === "pick-supervisor") {
+    let s = state.settings.supervisors.find((x) => x.id === t.dataset.id);
+    state.session = { kind: "staff", role: "supervisor", supervisorId: s.id, name: s.name }, state.filters.status = "action", saveSession(state.session), renderDashboard(), renderNav();
+    return;
+  }
+  if (a === "delete-request") {
+    if (!confirm("Delete this request permanently?")) return;
+    await deleteRequest(t.dataset.id), closeModal(), toast("Request deleted");
+    return;
+  }
+  if (a === "copy-draft") {
+    let el = document.querySelector("#draft"), text = [...el.querySelectorAll("dl.kv dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling.textContent}`).join(`
+`) + `
+
+` + el.querySelector(".draft-body").textContent;
+    navigator.clipboard.writeText(text).then(() => toast("Email copied"), () => toast("Could not copy"));
+    return;
+  }
+  if (a === "csv-period") {
+    downloadPeriodCSV();
+    return;
+  }
+  if (a === "backup") {
+    downloadBackup();
+    return;
+  }
+  if (!state.draft) return;
+  readSettingsInputs();
+  let d = state.draft;
+  if (a === "chip-add") {
+    let v = document.querySelector(`[data-add-input="${t.dataset.key}"]`).value.trim();
+    v && !d[t.dataset.key].includes(v) && d[t.dataset.key].push(v);
+  } else if (a === "chip-del") {
+    let [removed] = d[t.dataset.key].splice(Number(t.dataset.i), 1);
+    t.dataset.key === "departments" && d.supervisors.forEach((s) => {
+      s.depts = (s.depts || []).filter((x) => x !== removed);
+    });
+  } else if (a === "sup-add")
+    d.supervisors.push({ id: "s" + Math.random().toString(36).slice(2, 9), name: "", email: "", depts: [] });
+  else if (a === "sup-del") d.supervisors.splice(Number(t.dataset.i), 1);
+  else if (a === "reason-add") d.reasons.push({ name: "", requiresSupervisor: !0 });
+  else if (a === "reason-del") d.reasons.splice(Number(t.dataset.i), 1);
+  else if (a === "pp-extend") {
+    let lastYear = Math.max(...d.payPeriods.map((p) => p.year));
+    d.payPeriods = extendSchedule(d.payPeriods.sort((x, y) => x.ending.localeCompare(y.ending)), lastYear + 1), state.ppYear = lastYear + 1;
+  } else if (a === "discard")
+    state.draft = null;
+  else if (a === "save-settings") {
+    saveSettings2();
+    return;
+  } else if (a === "reset-demo") {
+    if (!confirm("Clear all demo requests, settings and emails in this browser?")) return;
+    resetDemo(), location.hash = "#/", location.reload();
+    return;
+  } else return;
+  renderSettingsTab();
+});
+document.addEventListener("keydown", (e) => {
+  e.key === "Escape" && (closeModal(), pendingAction = null), e.key === "Enter" && e.target.matches("tr[data-open]") && openRequest(e.target.dataset.open), e.key === "Enter" && e.target.matches("[data-add-input]") && (e.preventDefault(), e.target.nextElementSibling.click());
+});
+document.addEventListener("input", (e) => {
+  e.target.dataset?.filter === "q" && (state.filters.q = e.target.value, renderRequestsTab(!0));
+});
+document.addEventListener("change", (e) => {
+  let k = e.target.dataset?.filter;
+  k && k !== "q" && (state.filters[k] = e.target.value, renderRequestsTab(!0)), e.target.id === "pp-year" && (readSettingsInputs(), state.ppYear = Number(e.target.value), renderSettingsTab());
+});
+(async function() {
+  renderLogos(), $("#demo-banner").hidden = !DEMO;
+  try {
+    await init(), state.settings = await getSettings();
+  } catch (ex) {
+    console.error(ex), app().innerHTML = '<div class="card card-pad">Could not connect to the portal database. Please refresh, or contact Payroll.</div>';
+    return;
+  }
+  state.session = loadSession(), window.addEventListener("hashchange", route), route();
+})();
+
+</script>
+</body>
+</html>
