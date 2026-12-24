@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payroll Update Request Portal</title>
+  <style>
+:root {
+  --navy: #16325c;
+  --navy-2: #22467c;
+  --ink: #1d2430;
+  --muted: #5b6472;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --line: #dde2ea;
+  --line-2: #eef1f5;
+  --accent: #f2a93b;
+  --accent-soft: #fdf1dc;
+  --wait: #b26a00;   --wait-bg: #fdf1dc;
+  --pay: #1d5fb8;    --pay-bg: #e6effb;
+  --ok: #1d7a46;     --ok-bg: #e3f4ea;
+  --bad: #b3261e;    --bad-bg: #fbe9e7;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 32, 64, .06), 0 4px 16px rgba(16, 32, 64, .06);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-size: 15px; line-height: 1.45; }
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+a { color: var(--navy-2); }
+code { background: rgba(255,255,255,.6); padding: 1px 5px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+/* ── Top bar ─────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--navy); }
+.logos { display: flex; align-items: center; gap: 12px; }
+.logos img { height: 42px; width: auto; max-width: 170px; object-fit: contain; display: block; }
+.logos .sep { width: 1px; height: 32px; background: var(--line); }
+.logo-text {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 6px;
+  background: var(--navy); color: #fff; font-weight: 700; letter-spacing: .02em; font-size: 14px; white-space: nowrap;
+}
+.logo-text.alt { background: var(--accent); color: var(--navy); }
+.brand-text { font-weight: 650; font-size: 17px; padding-left: 16px; border-left: 1px solid var(--line); }
+.topnav { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.topnav .who { color: var(--muted); margin-right: 4px; }
+.demo-banner { background: var(--accent-soft); color: #6b4300; padding: 8px 24px; font-size: 13px; border-bottom: 1px solid #f3dcb2; }
+
+.app { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+.loading { color: var(--muted); }
+
+/* ── Buttons & inputs ────────────────────────────────── */
+.btn {
+  font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { border-color: #c4ccd8; background: #fafbfc; }
+.btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-2); border-color: var(--navy-2); }
+.btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn-ok:hover { background: #18663a; border-color: #18663a; }
+.btn-bad { color: var(--bad); border-color: #efc4bf; }
+.btn-bad:hover { background: var(--bad-bg); border-color: #e6a9a2; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-lg { padding: 12px 22px; font-size: 16px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid rgba(242,169,59,.6); outline-offset: 2px; }
+
+label.field { display: block; }
+.field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.field > span em { font-style: normal; color: var(--muted); font-weight: 400; }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=search], input[type=url], select, textarea {
+  font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(34,70,124,.15); }
+textarea { resize: vertical; min-height: 160px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+/* ── Cards / layout ──────────────────────────────────── */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-pad { padding: 28px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.stack > * + * { margin-top: 18px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ── Employee form ───────────────────────────────────── */
+.form-wrap { max-width: 760px; margin: 0 auto; }
+.form-head h1 { font-size: 28px; color: var(--navy); }
+.form-head p { color: var(--muted); margin: 8px 0 20px; }
+.period-banner {
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 12px 16px; margin-bottom: 20px;
+  background: var(--accent-soft); border: 1px solid #f3dcb2; border-radius: var(--radius); font-size: 14px;
+}
+.period-banner b { color: var(--navy); }
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reason-tile { position: relative; display: block; cursor: pointer; }
+.reason-tile input { position: absolute; opacity: 0; pointer-events: none; }
+.reason-tile .tile {
+  display: block; border: 1.5px solid var(--line); border-radius: 9px; padding: 12px 14px; height: 100%;
+  transition: border-color .12s, background .12s;
+}
+.reason-tile .tile b { display: block; }
+.reason-tile .tile small { color: var(--muted); }
+.reason-tile:hover .tile { border-color: #b9c3d2; }
+.reason-tile input:checked + .tile { border-color: var(--navy); background: #f0f4fa; box-shadow: inset 0 0 0 1px var(--navy); }
+.reason-tile input:focus-visible + .tile { outline: 3px solid rgba(242,169,59,.6); outline-offset: 2px; }
+.form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-2); }
+.error-text { color: var(--bad); font-size: 14px; }
+.success { text-align: center; padding: 48px 28px; }
+.success .check {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); color: var(--ok);
+  display: grid; place-items: center; margin: 0 auto 18px; font-size: 32px; font-weight: 700;
+}
+.success .ref { font-size: 26px; font-weight: 700; color: var(--navy); letter-spacing: .04em; margin: 10px 0; }
+
+/* ── Login ───────────────────────────────────────────── */
+.login { max-width: 420px; margin: 40px auto; }
+.login h1 { font-size: 22px; color: var(--navy); margin-bottom: 6px; }
+.role-list { display: grid; gap: 8px; margin-top: 14px; }
+.role-btn { text-align: left; justify-content: space-between; padding: 12px 14px; }
+.role-btn small { color: var(--muted); font-weight: 400; }
+
+/* ── Dashboard ───────────────────────────────────────── */
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.dash-head h1 { font-size: 24px; color: var(--navy); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tab {
+  font: inherit; font-weight: 600; font-size: 14px; border: 0; background: none; padding: 10px 14px; cursor: pointer;
+  color: var(--muted); border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--navy); border-bottom-color: var(--accent); }
+.counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+.count {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+  text-align: left; font: inherit; color: inherit;
+}
+.count:hover { border-color: #c4ccd8; }
+.count.active { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.count .n { font-size: 26px; font-weight: 700; display: block; font-variant-numeric: tabular-nums; }
+.count .l { font-size: 13px; color: var(--muted); }
+.filters { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1.4fr; gap: 10px; margin-bottom: 14px; }
+.filters select, .filters input { padding: 8px 10px; font-size: 14px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+table.data td { padding: 11px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+table.data tbody tr.clickable { cursor: pointer; }
+table.data tbody tr.clickable:hover { background: #f7f9fc; }
+.table-card { overflow-x: auto; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.ref-cell { font-weight: 650; color: var(--navy); white-space: nowrap; }
+.details-preview { color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.b-pending_supervisor, .b-pending_payroll { background: var(--wait-bg); color: var(--wait); }
+.b-approved { background: var(--pay-bg); color: var(--pay); }
+.b-processed { background: var(--ok-bg); color: var(--ok); }
+.b-rejected { background: var(--bad-bg); color: var(--bad); }
+
+/* ── Modal ───────────────────────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(16, 26, 44, .45); display: grid; place-items: center; padding: 20px; z-index: 50; }
+.modal { width: min(760px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 24px 14px; border-bottom: 1px solid var(--line-2); }
+.modal-head h2 { font-size: 20px; color: var(--navy); }
+.modal-body { padding: 18px 24px; }
+.modal-foot { padding: 14px 24px 20px; border-top: 1px solid var(--line-2); display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+dl.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin: 0 0 16px; font-size: 14px; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; font-weight: 550; }
+.details-box { white-space: pre-wrap; background: #f6f8fb; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 14px; font-size: 14px; max-height: 280px; overflow: auto; }
+.reject-box { background: var(--bad-bg); border-color: #f2cfca; }
+.timeline { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.timeline li { position: relative; padding: 0 0 12px 20px; }
+.timeline li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--navy); }
+.timeline li::after { content: ""; position: absolute; left: 7.5px; top: 16px; bottom: 0; width: 1px; background: var(--line); }
+.timeline li:last-child::after { display: none; }
+.section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; margin: 18px 0 8px; }
+
+/* ── KPI ─────────────────────────────────────────────── */
+.kpi-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi { padding: 16px 18px; }
+.kpi .v { font-size: 30px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: 13px; }
+.kpi .s { font-size: 13px; margin-top: 4px; color: var(--muted); }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.chart-card { padding: 18px 20px; }
+.chart-card h3 { font-size: 15px; margin-bottom: 14px; }
+.hbar { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.hbar .track { height: 14px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.hbar .fill { height: 100%; background: var(--navy-2); border-radius: 4px; }
+.hbar .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cols { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 18px; }
+.cols .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.cols .bar { width: 100%; max-width: 26px; background: var(--navy-2); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+.cols .bar.current { background: var(--accent); }
+.cols .bar span { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--ink); font-weight: 600; }
+.cols .x { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.reports { padding: 20px; }
+
+/* ── Settings ────────────────────────────────────────── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.settings-grid .wide { grid-column: 1 / -1; }
+.set-card { padding: 20px; }
+.set-card h3 { font-size: 16px; margin-bottom: 4px; color: var(--navy); }
+.set-card > p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: #eef2f8; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
+.chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 4px; border-radius: 50%; }
+.chip button:hover { color: var(--bad); }
+.add-row { display: flex; gap: 8px; }
+.add-row input { padding: 8px 10px; }
+table.edit { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.edit th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.edit td { padding: 6px 8px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+table.edit input[type=text], table.edit input[type=email], table.edit input[type=date] { padding: 6px 8px; font-size: 14px; }
+.dept-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.dept-checks label { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; white-space: nowrap; }
+.save-bar {
+  position: sticky; bottom: 0; margin-top: 18px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 -4px 16px rgba(16,32,64,.08); display: flex; align-items: center; gap: 12px;
+}
+.draft { padding: 16px 18px; background: #fbfcfe; }
+.draft-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.draft-body { font-family: inherit; margin: 0; max-height: 220px; }
+.outbox-item { border: 1px solid var(--line-2); border-radius: 8px; margin-bottom: 8px; }
+.outbox-item summary { padding: 8px 12px; cursor: pointer; font-size: 14px; }
+.outbox-item .mail { padding: 8px 14px 14px; border-top: 1px solid var(--line-2); }
+
+/* ── Toast ───────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: .2s; z-index: 60;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .counts { grid-template-columns: repeat(3, 1fr); }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .kpi-tiles { grid-template-columns: 1fr 1fr; }
+  .kpi-grid, .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; flex-wrap: wrap; }
+  .brand-text { display: none; }
+  .logos img { height: 32px; }
+  .app { padding: 18px 14px 48px; }
+  .card-pad { padding: 20px; }
+  .grid-2, .reason-grid { grid-template-columns: 1fr; }
+  .counts { grid-template-columns: 1fr 1fr; }
+  dl.kv { grid-template-columns: 110px 1fr; }
+  .hbar { grid-template-columns: 100px 1fr 32px; }
+}
+
+/* ── Reports ─────────────────────────────────────────── */
+.report-card { padding: 20px; }
+.report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 3px solid var(--accent); }
+.report-head h2 { font-size: 19px; color: var(--navy); }
+.report-head p { margin: 4px 0 0; }
+.report-counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+.report-counts div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
+.report-counts b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.report-counts span { font-size: 12px; font-weight: 600; }
+table.data.report-table th { background: var(--navy); color: #fff; border: 1px solid var(--navy); }
+table.data.report-table td { border: 1px solid var(--line); }
+.report-table tbody tr:nth-child(even) td { background: #f6f8fb; }
+@media (max-width: 900px) { .report-counts { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── Users & admin login ─────────────────────────────── */
+.gear-btn { position: absolute; top: 14px; right: 14px; color: var(--muted); padding: 6px; }
+.gear-btn:hover { color: var(--navy); }
+.login h1 svg { vertical-align: -3px; margin-right: 4px; color: var(--navy); }
+.users-table select { font: inherit; font-size: 14px; padding: 6px 8px; }
+.login-new { display: grid; gap: 4px; }
+.login-new input { padding: 6px 8px; font-size: 13px; }
+.user-off td { opacity: .6; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="logos" id="logos"></span>
+      <span class="brand-text">Payroll Update Requests</span>
+    </a>
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Demo mode: requests are saved in this browser only. Add your Firebase settings in <code>js/config.js</code> to go live.
+  </div>
+  <main id="app" class="app"><p class="loading">Loading…</p></main>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+// js/logos.js
+var EURO_ASIA_LOGO = "data:image/jpeg;base64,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", KTL_LOGO = "data:image/png;base64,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";
+
+// js/config.js
+var firebaseConfig = {
+  apiKey: "AIzaSyCqMSpXDOL0Pofmo7tUZV-lGrpkL6xwyOU",
+  authDomain: "payroll-portal-3b1b5.firebaseapp.com",
+  projectId: "payroll-portal-3b1b5",
+  storageBucket: "payroll-portal-3b1b5.firebasestorage.app",
+  messagingSenderId: "459373505064",
+  appId: "1:459373505064:web:dabc1a295bea01cb37a31d"
+}, AUTH = {
+  adminEmail: "admin@payroll-portal.app",
+  userDomain: "payroll-portal.app"
+  // usernames become <username>.<id>@<userDomain>
+}, DEFAULT_ADMIN_CODE_HASH = "3d1e557b540ac045b3b327994a351f08a443f9216f9b2b8d3a0f42b58671ac83", DEMO_ADMIN_PASSWORD_HASH = "3b89e718098b462be673ce098987508bcb4d54c7ad91329df407c93712100711", COMPANY_LOGOS = [
+  { src: EURO_ASIA_LOGO, name: "Euro Asia" },
+  { src: KTL_LOGO, name: "KTL" }
+];
+
+// js/payperiods.js
+var SCHEDULE_2026 = [
+  [1, "2025-12-29", "2025-12-28", "2026-01-02"],
+  [2, "2026-01-13", "2026-01-11", "2026-01-16"],
+  [3, "2026-01-27", "2026-01-25", "2026-01-30"],
+  [4, "2026-02-10", "2026-02-08", "2026-02-13"],
+  [5, "2026-02-24", "2026-02-22", "2026-02-27"],
+  [6, "2026-03-10", "2026-03-08", "2026-03-13"],
+  [7, "2026-03-24", "2026-03-22", "2026-03-27"],
+  [8, "2026-04-07", "2026-04-05", "2026-04-10"],
+  [9, "2026-04-21", "2026-04-19", "2026-04-24"],
+  [10, "2026-05-05", "2026-05-03", "2026-05-08"],
+  [11, "2026-05-19", "2026-05-17", "2026-05-22"],
+  [12, "2026-06-02", "2026-05-31", "2026-06-05"],
+  [13, "2026-06-16", "2026-06-14", "2026-06-19"],
+  [14, "2026-06-29", "2026-06-28", "2026-07-03"],
+  [15, "2026-07-14", "2026-07-12", "2026-07-17"],
+  [16, "2026-07-28", "2026-07-26", "2026-07-31"],
+  [17, "2026-08-11", "2026-08-09", "2026-08-14"],
+  [18, "2026-08-25", "2026-08-23", "2026-08-28"],
+  [19, "2026-09-08", "2026-09-06", "2026-09-11"],
+  [20, "2026-09-22", "2026-09-20", "2026-09-25"],
+  [21, "2026-10-06", "2026-10-04", "2026-10-09"],
+  [22, "2026-10-20", "2026-10-18", "2026-10-23"],
+  [23, "2026-11-03", "2026-11-01", "2026-11-06"],
+  [24, "2026-11-17", "2026-11-15", "2026-11-20"],
+  [25, "2026-12-01", "2026-11-29", "2026-12-04"],
+  [26, "2026-12-15", "2026-12-13", "2026-12-18"],
+  [27, "2026-12-24", "2026-12-27", "2026-12-31"]
+];
+function addDays(iso, n) {
+  let [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+function todayISO(date = /* @__PURE__ */ new Date()) {
+  let y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, "0"), d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function periodKey(p) {
+  return `${p.year}-PP${String(p.num).padStart(2, "0")}`;
+}
+function periodLabel(p) {
+  return p ? `Pay Period ${p.num} \xB7 ${p.year}` : "\u2014";
+}
+function extendSchedule(periods, untilYear) {
+  let out = periods.map((p) => ({ ...p })), last = out[out.length - 1];
+  for (; ; ) {
+    let ending = addDays(last.ending, 14), payment = addDays(ending, 5), year = Number(payment.slice(0, 4));
+    if (year > untilYear) break;
+    let num = year === last.year ? last.num + 1 : 1;
+    last = { year, num, processing: addDays(ending, 2), ending, payment }, out.push(last);
+  }
+  return out;
+}
+function defaultPayPeriods() {
+  let base = SCHEDULE_2026.map(([num, processing, ending, payment]) => ({
+    year: 2026,
+    num,
+    processing,
+    ending,
+    payment
+  }));
+  return extendSchedule(base, 2027);
+}
+function findPeriod(periods, iso = todayISO()) {
+  let sorted = [...periods].sort((a, b) => a.ending.localeCompare(b.ending));
+  for (let p of sorted)
+    if (iso >= addDays(p.ending, -13) && iso <= p.ending) return p;
+  return iso < sorted[0]?.ending ? sorted[0] : sorted[sorted.length - 1];
+}
+
+// js/store.js
+var FB = "https://www.gstatic.com/firebasejs/13.5.1", DEMO = !firebaseConfig.apiKey;
+function defaultSettings() {
+  return {
+    companies: ["Euro Asia", "KTL"],
+    departments: ["Blundell Yard", "Chassis Shop", "Forklift Shop"],
+    reasons: [
+      { name: "Vacation request", requiresSupervisor: !1 },
+      { name: "Sick Call Request", requiresSupervisor: !1 },
+      { name: "Time card issue", requiresSupervisor: !0 },
+      { name: "OT approval", requiresSupervisor: !0 }
+    ],
+    supervisors: [],
+    payrollEmails: [],
+    staffUids: [],
+    adminCodeHash: DEFAULT_ADMIN_CODE_HASH,
+    portalUrl: "",
+    payPeriods: defaultPayPeriods(),
+    updatedAt: 0
+  };
+}
+var fb = null, listeners = /* @__PURE__ */ new Set(), LS = { settings: "ppr.settings", requests: "ppr.requests", session: "ppr.session", counters: "ppr.counters" }, readLS = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? d;
+  } catch {
+    return d;
+  }
+}, writeLS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+async function init() {
+  if (DEMO) return;
+  let [{ initializeApp }, m, a] = await Promise.all([
+    import(`${FB}/firebase-app.js`),
+    import(`${FB}/firebase-firestore.js`),
+    import(`${FB}/firebase-auth.js`)
+  ]), app2 = initializeApp(firebaseConfig);
+  fb = { db: m.getFirestore(app2), auth: a.getAuth(app2), m, a }, await fb.auth.authStateReady();
+}
+function mergeSettings(s) {
+  return { ...defaultSettings(), ...s || {} };
+}
+async function getSettings() {
+  if (DEMO) return mergeSettings(readLS(LS.settings, null));
+  let snap = await fb.m.getDoc(fb.m.doc(fb.db, "config", "settings"));
+  return mergeSettings(snap.exists() ? snap.data() : null);
+}
+async function saveSettings(s) {
+  let data = { ...s, updatedAt: Date.now() };
+  if (DEMO) return writeLS(LS.settings, data);
+  await fb.m.setDoc(fb.m.doc(fb.db, "config", "settings"), data);
+}
+async function nextNumber(periodKey2) {
+  if (DEMO) {
+    let c = readLS(LS.counters, {});
+    return c[periodKey2] = (c[periodKey2] || 0) + 1, writeLS(LS.counters, c), c[periodKey2];
+  }
+  let ref = fb.m.doc(fb.db, "counters", periodKey2);
+  return fb.m.runTransaction(fb.db, async (tx) => {
+    let snap = await tx.get(ref), n = (snap.exists() ? snap.data().n : 0) + 1;
+    return tx.set(ref, { n }), n;
+  });
+}
+async function createRequest(req) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []), id = "r" + Math.random().toString(36).slice(2, 10);
+    return all.push({ ...req, id }), writeLS(LS.requests, all), listeners.forEach((cb) => cb(all)), id;
+  }
+  return (await fb.m.addDoc(fb.m.collection(fb.db, "requests"), req)).id;
+}
+function subscribeRequests(cb) {
+  if (DEMO) {
+    listeners.add(cb), cb(readLS(LS.requests, []));
+    let onStorage = (e) => {
+      e.key === LS.requests && cb(readLS(LS.requests, []));
+    };
+    return window.addEventListener("storage", onStorage), () => {
+      listeners.delete(cb), window.removeEventListener("storage", onStorage);
+    };
+  }
+  let q2 = fb.m.query(fb.m.collection(fb.db, "requests"), fb.m.orderBy("createdAt", "desc"));
+  return fb.m.onSnapshot(
+    q2,
+    (snap) => cb(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
+    (err) => {
+      console.error(err), cb(null, err);
+    }
+  );
+}
+async function updateRequest(id, patch, historyEntry) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []), i = all.findIndex((r) => r.id === id);
+    if (i < 0) throw new Error("Request not found");
+    return all[i] = { ...all[i], ...patch, history: [...all[i].history || [], historyEntry] }, writeLS(LS.requests, all), listeners.forEach((cb) => cb(all)), all[i];
+  }
+  await fb.m.updateDoc(fb.m.doc(fb.db, "requests", id), {
+    ...patch,
+    history: fb.m.arrayUnion(historyEntry)
+  });
+}
+async function deleteRequest(id) {
+  if (DEMO) {
+    let all = readLS(LS.requests, []).filter((r) => r.id !== id);
+    writeLS(LS.requests, all), listeners.forEach((cb) => cb(all));
+    return;
+  }
+  await fb.m.deleteDoc(fb.m.doc(fb.db, "requests", id));
+}
+async function sha256(text) {
+  let buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+var findUser = (settings, username) => (settings.supervisors || []).find(
+  (u) => u.username && u.username.toLowerCase() === String(username).trim().toLowerCase()
+);
+async function loginUser(settings, username, password) {
+  let u = findUser(settings, username);
+  if (!u || !u.authEmail) return "Unknown username.";
+  if (u.active === !1) return "This account is turned off. Please contact the Main Admin.";
+  if (DEMO) return await sha256(password) === u.demoHash ? u : "Wrong password.";
+  try {
+    return await fb.a.signInWithEmailAndPassword(fb.auth, u.authEmail, password), u;
+  } catch (e) {
+    return console.warn(e.code), e.code === "auth/too-many-requests" ? "Too many attempts. Please wait a few minutes." : "Wrong password.";
+  }
+}
+async function loginAdmin(settings, password) {
+  if (DEMO) return await sha256(password) === (settings.demoAdminHash || DEMO_ADMIN_PASSWORD_HASH);
+  try {
+    return await fb.a.signInWithEmailAndPassword(fb.auth, AUTH.adminEmail, password), !0;
+  } catch (e) {
+    return console.warn(e.code), !1;
+  }
+}
+async function createLogin(username, password) {
+  let authEmail = `${String(username).toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 24) || "user"}.${Date.now().toString(36)}@${AUTH.userDomain}`;
+  if (DEMO) return { uid: "demo-" + Math.random().toString(36).slice(2, 10), authEmail, demoHash: await sha256(password) };
+  let { initializeApp, getApps } = await import(`${FB}/firebase-app.js`), second = getApps().find((a) => a.name === "creator") || initializeApp(firebaseConfig, "creator"), auth2 = fb.a.getAuth(second), cred = await fb.a.createUserWithEmailAndPassword(auth2, authEmail, password);
+  return await fb.a.signOut(auth2), { uid: cred.user.uid, authEmail };
+}
+async function changeAdminPassword(settings, current, next) {
+  if (DEMO)
+    return await sha256(current) !== (settings.demoAdminHash || DEMO_ADMIN_PASSWORD_HASH) ? "Current password is wrong." : (settings.demoAdminHash = await sha256(next), null);
+  try {
+    let user = fb.auth.currentUser;
+    return await fb.a.reauthenticateWithCredential(user, fb.a.EmailAuthProvider.credential(AUTH.adminEmail, current)), await fb.a.updatePassword(user, next), null;
+  } catch (e) {
+    return console.warn(e.code), ["auth/wrong-password", "auth/invalid-credential"].includes(e.code) ? "Current password is wrong." : "Could not change the password. Sign out, sign in again and retry.";
+  }
+}
+function signedInKind() {
+  if (DEMO) return loadSession()?.kind || null;
+  let email = fb.auth.currentUser?.email;
+  return email ? email === AUTH.adminEmail ? "admin" : "staff" : null;
+}
+function saveSession(session) {
+  session ? sessionStorage.setItem(LS.session, JSON.stringify(session)) : sessionStorage.removeItem(LS.session);
+}
+function loadSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(LS.session));
+  } catch {
+    return null;
+  }
+}
+async function logout() {
+  saveSession(null), !DEMO && await fb.a.signOut(fb.auth);
+}
+function resetDemo() {
+  Object.values(LS).forEach((k) => localStorage.removeItem(k)), sessionStorage.clear();
+}
+
+// js/reports.js
+var $ = (sel) => document.querySelector(sel), EXCELJS = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", NAVY = "16325C", STATUS_COLORS = {
+  // font, fill
+  pending_supervisor: ["B26A00", "FDF1DC"],
+  pending_payroll: ["B26A00", "FDF1DC"],
+  approved: ["1D5FB8", "E6EFFB"],
+  processed: ["1D7A46", "E3F4EA"],
+  rejected: ["B3261E", "FBE9E7"]
+};
+function reportData() {
+  let sel = state.reportPeriod, list = state.requests.filter((r) => matchesPeriod(r, sel)).sort((a, b) => (a.payPeriodKey || "").localeCompare(b.payPeriodKey || "") || (a.refNo || 0) - (b.refNo || 0) || a.createdAt - b.createdAt), title, meta, fileTag;
+  if (sel.startsWith("year:")) {
+    let y = sel.slice(5);
+    title = `All pay periods \xB7 ${y}`, meta = `Calendar year ${y}`, fileTag = y;
+  } else if (sel === "all")
+    title = "All pay periods", meta = "Every request in the portal", fileTag = "all";
+  else {
+    let p = state.settings.payPeriods.find((x) => periodKey(x) === sel), start = /* @__PURE__ */ new Date(p.ending + "T00:00:00");
+    start.setDate(start.getDate() - 13), title = periodLabel(p), meta = `Period ${fmtDate(start.toISOString().slice(0, 10))} \u2013 ${fmtDate(p.ending)}  \xB7  Processing ${fmtDate(p.processing)}  \xB7  Pay date ${fmtDate(p.payment)}`, fileTag = sel;
+  }
+  let counts = [
+    ["Total requests", list.length, NAVY, "EEF2F8"],
+    ["Waiting for supervisor", list.filter((r) => r.status === "pending_supervisor").length, ...STATUS_COLORS.pending_supervisor],
+    ["Waiting for payroll", list.filter((r) => r.status === "pending_payroll").length, ...STATUS_COLORS.pending_payroll],
+    ["Approved \xB7 to process", list.filter((r) => r.status === "approved").length, ...STATUS_COLORS.approved],
+    ["Processed", list.filter((r) => r.status === "processed").length, ...STATUS_COLORS.processed],
+    ["Rejected", list.filter((r) => r.status === "rejected").length, ...STATUS_COLORS.rejected]
+  ];
+  return { list, title, meta, fileTag, counts };
+}
+var COLUMNS = [
+  ["Reference", 16, (r) => r.ref],
+  ["Submitted", 18, (r) => fmtDateTime(r.createdAt)],
+  ["Company", 12, (r) => r.company],
+  ["Department", 15, (r) => r.dept],
+  ["Employee #", 12, (r) => r.employeeNo],
+  ["Employee", 20, (r) => r.employeeName],
+  ["Reason", 18, (r) => r.reason],
+  ["Status", 20, (r) => STATUS[r.status] || r.status],
+  ["Details", 48, (r) => r.details],
+  ["Approved by", 16, (r) => r.approvedBy],
+  ["Processed by", 16, (r) => r.processedBy],
+  ["Processed on", 18, (r) => fmtDateTime(r.processedAt)],
+  ["Rejection reason", 30, (r) => r.rejectedReason ? `${r.rejectedReason} (${r.rejectedBy})` : ""]
+];
+function renderReportsTab() {
+  let { list, title, meta, counts } = reportData();
+  $("#dash-body").innerHTML = `
+  <div class="row" style="margin-bottom:16px">
+    <select id="report-period" style="max-width:340px" aria-label="Report period">${periodOptions(state.reportPeriod, { includeAll: !0, includeYears: !0 })}</select>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" data-action="excel-report">Download Excel report</button>
+    <button class="btn" data-action="print-report">Print / Save as PDF</button>
+    <button class="btn" data-action="backup">Full backup</button>
+  </div>
+  <div class="card report-card">
+    <div class="report-head">
+      <div><h2>${esc(title)}</h2><p class="muted small">${esc(meta)}</p></div>
+      <span class="muted small">Current: ${esc(periodLabel(currentPeriod()))}</span>
+    </div>
+    <div class="report-counts">${counts.map(([l, n, fg, bg]) => `<div style="color:#${fg};background:#${bg}"><b>${n}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    ${list.length ? `<div class="table-card"><table class="data report-table">
+      <thead><tr><th>Reference</th><th>Submitted</th><th>Employee</th><th>Dept</th><th>Reason</th><th>Status</th><th>Processed by</th></tr></thead>
+      <tbody>${list.map((r) => `<tr class="clickable" data-open="${esc(r.id)}">
+        <td class="ref-cell">${esc(r.ref)}</td><td>${esc(fmtDateTime(r.createdAt))}</td>
+        <td>${esc(r.employeeName)}<div class="muted small">#${esc(r.employeeNo)} \xB7 ${esc(r.company)}</div></td>
+        <td>${esc(r.dept)}</td><td>${esc(r.reason)}</td><td>${badge(r.status)}</td><td>${esc(r.processedBy || "")}</td></tr>`).join("")}
+      </tbody></table></div>` : '<div class="empty">No requests in this period.</div>'}
+  </div>`, $("#report-period").addEventListener("change", (e) => {
+    state.reportPeriod = e.target.value, renderReportsTab();
+  });
+}
+function loadExcelJS() {
+  return window.ExcelJS ? Promise.resolve(window.ExcelJS) : new Promise((res, rej) => {
+    let s = document.createElement("script");
+    s.src = EXCELJS, s.onload = () => res(window.ExcelJS), s.onerror = () => rej(new Error("Could not load the Excel library")), document.head.appendChild(s);
+  });
+}
+var thin = { style: "thin", color: { argb: "FFC9D1DD" } }, border = { top: thin, left: thin, bottom: thin, right: thin }, fill = (hex) => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + hex } });
+async function downloadExcelReport(btn) {
+  let old = btn.textContent;
+  btn.disabled = !0, btn.textContent = "Preparing\u2026";
+  try {
+    let ExcelJS = await loadExcelJS(), { list, title, meta, fileTag, counts } = reportData(), wb = new ExcelJS.Workbook();
+    wb.creator = "Payroll Update Request Portal";
+    let ws = wb.addWorksheet("Report", {
+      views: [{ state: "frozen", ySplit: 8, showGridLines: !1 }],
+      pageSetup: { orientation: "landscape", fitToPage: !0, fitToWidth: 1, fitToHeight: 0, paperSize: 1, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 }, printTitlesRow: "8:8" },
+      headerFooter: { oddFooter: "&L&8Payroll Update Requests&R&8Page &P of &N" }
+    });
+    ws.columns = COLUMNS.map(([, w]) => ({ width: w }));
+    let lastCol = COLUMNS.length;
+    ws.getRow(1).height = 34, ws.getRow(2).height = 22;
+    for (let [i, logo] of COMPANY_LOGOS.entries()) {
+      let m = /^data:image\/(png|jpe?g);base64,(.*)$/.exec(logo.src);
+      if (!m) continue;
+      let id = wb.addImage({ base64: m[2], extension: m[1] === "png" ? "png" : "jpeg" });
+      ws.addImage(id, i === 0 ? { tl: { col: 0, row: 0.15 }, ext: { width: 150, height: 42 } } : { tl: { col: 2.1, row: 0.1 }, ext: { width: 72, height: 46 } });
+    }
+    ws.mergeCells(1, 5, 1, lastCol), Object.assign(ws.getCell(1, 5), { value: "Payroll Update Requests" }), ws.getCell(1, 5).font = { name: "Calibri", size: 18, bold: !0, color: { argb: "FF" + NAVY } }, ws.getCell(1, 5).alignment = { vertical: "middle" }, ws.mergeCells(2, 5, 2, lastCol), ws.getCell(2, 5).value = title, ws.getCell(2, 5).font = { name: "Calibri", size: 13, bold: !0, color: { argb: "FF333F50" } }, ws.mergeCells(3, 1, 3, lastCol), ws.getCell(3, 1).value = `${meta}    \xB7    Generated ${fmtDateTime(Date.now())} by ${state.session?.name || ""}`, ws.getCell(3, 1).font = { name: "Calibri", size: 10, italic: !0, color: { argb: "FF5B6472" } };
+    for (let c = 1; c <= lastCol; c++) ws.getCell(4, c).border = { bottom: { style: "medium", color: { argb: "FFF2A93B" } } };
+    ws.getRow(4).height = 6, counts.forEach(([label, n, fg, bg], i) => {
+      let c = 1 + i * 2;
+      ws.mergeCells(5, c, 5, c + 1), ws.mergeCells(6, c, 6, c + 1);
+      let l = ws.getCell(5, c), v = ws.getCell(6, c);
+      l.value = label, v.value = n, [l, v].forEach((cell) => {
+        cell.fill = fill(bg), cell.alignment = { horizontal: "center", vertical: "middle" };
+      }), l.font = { name: "Calibri", size: 9, bold: !0, color: { argb: "FF" + fg } }, v.font = { name: "Calibri", size: 16, bold: !0, color: { argb: "FF" + fg } };
+      for (let r of [5, 6]) for (let cc of [c, c + 1]) ws.getCell(r, cc).border = border;
+    }), ws.getRow(5).height = 18, ws.getRow(6).height = 26, ws.getRow(7).height = 10;
+    let head = ws.getRow(8);
+    COLUMNS.forEach(([h], i) => {
+      let cell = head.getCell(i + 1);
+      cell.value = h, cell.font = { name: "Calibri", size: 11, bold: !0, color: { argb: "FFFFFFFF" } }, cell.fill = fill(NAVY), cell.alignment = { vertical: "middle", horizontal: "left", wrapText: !0 }, cell.border = border;
+    }), head.height = 24, list.forEach((r, idx) => {
+      let row = ws.getRow(9 + idx);
+      COLUMNS.forEach(([, , fn], i) => {
+        let cell = row.getCell(i + 1);
+        cell.value = fn(r) || "", cell.font = { name: "Calibri", size: 10, color: { argb: "FF1D2430" } }, cell.alignment = { vertical: "top", wrapText: !0 }, cell.border = border, idx % 2 && (cell.fill = fill("F6F8FB"));
+      }), row.getCell(1).font = { name: "Calibri", size: 10, bold: !0, color: { argb: "FF" + NAVY } };
+      let [fg, bg] = STATUS_COLORS[r.status] || ["1D2430", "FFFFFF"], st = row.getCell(8);
+      st.font = { name: "Calibri", size: 10, bold: !0, color: { argb: "FF" + fg } }, st.fill = fill(bg);
+    }), list.length ? ws.autoFilter = { from: { row: 8, column: 1 }, to: { row: 8 + list.length, column: lastCol } } : (ws.mergeCells(9, 1, 9, lastCol), ws.getCell(9, 1).value = "No requests in this period.", ws.getCell(9, 1).font = { italic: !0, color: { argb: "FF5B6472" } });
+    let sum = wb.addWorksheet("Summary", { views: [{ showGridLines: !1 }] });
+    sum.columns = [{ width: 28 }, { width: 12 }, { width: 4 }, { width: 28 }, { width: 12 }], sum.mergeCells("A1:E1"), sum.getCell("A1").value = `Summary \xB7 ${title}`, sum.getCell("A1").font = { size: 15, bold: !0, color: { argb: "FF" + NAVY } };
+    let block = (col, heading, entries) => {
+      let c = col === "A" ? 1 : 4;
+      [heading, "Requests"].forEach((h, i) => {
+        let cell = sum.getCell(3, c + i);
+        cell.value = h, cell.font = { bold: !0, color: { argb: "FFFFFFFF" } }, cell.fill = fill(NAVY), cell.border = border;
+      }), entries.forEach(([k, v], i) => {
+        let a2 = sum.getCell(4 + i, c), b = sum.getCell(4 + i, c + 1);
+        a2.value = k, b.value = v, [a2, b].forEach((cell) => {
+          cell.border = border, i % 2 && (cell.fill = fill("F6F8FB"));
+        });
+      });
+      let t = 4 + entries.length;
+      sum.getCell(t, c).value = "Total", sum.getCell(t, c + 1).value = entries.reduce((x, [, v]) => x + v, 0), [sum.getCell(t, c), sum.getCell(t, c + 1)].forEach((cell) => {
+        cell.font = { bold: !0 }, cell.border = border, cell.fill = fill("EEF2F8");
+      });
+    }, by = (keys, fn) => keys.map((k) => [k, list.filter((r) => fn(r) === k).length]);
+    block("A", "Request reason", by(state.settings.reasons.map((r) => r.name), (r) => r.reason)), block("D", "Department", by(state.settings.departments, (r) => r.dept));
+    let buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `Payroll-Requests-${fileTag}.xlsx` });
+    document.body.appendChild(a), a.click(), setTimeout(() => {
+      URL.revokeObjectURL(a.href), a.remove();
+    }, 500), toast("Excel report downloaded");
+  } catch (ex) {
+    console.error(ex), toast("Could not create the Excel report. Check your internet connection.");
+  } finally {
+    btn.disabled = !1, btn.textContent = old;
+  }
+}
+function printReport() {
+  let { list, title, meta, counts } = reportData(), w = window.open("", "_blank");
+  if (!w) {
+    toast("Please allow pop-ups to print the report");
+    return;
+  }
+  let cols = COLUMNS.filter(([h]) => !["Company", "Processed on"].includes(h));
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Payroll Requests \u2013 ${esc(title)}</title>
+<style>
+  @page { size: landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1d2430; margin: 0; padding: 18px; font-size: 11px; }
+  header { display: flex; align-items: center; gap: 18px; padding-bottom: 10px; border-bottom: 3px solid #f2a93b; }
+  header img { height: 44px; }
+  header .t { margin-left: auto; text-align: right; }
+  h1 { margin: 0; font-size: 20px; color: #16325c; }
+  h2 { margin: 2px 0 0; font-size: 14px; color: #333f50; }
+  .meta { color: #5b6472; font-size: 11px; margin: 8px 0 12px; }
+  .counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
+  .counts div { border: 1px solid #c9d1dd; border-radius: 6px; padding: 6px 8px; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .counts b { display: block; font-size: 18px; }
+  .counts span { font-size: 10px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #16325c; color: #fff; text-align: left; padding: 6px; border: 1px solid #16325c; font-size: 10.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td { padding: 5px 6px; border: 1px solid #c9d1dd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f8fb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .ref { font-weight: 700; color: #16325c; white-space: nowrap; }
+  .st { font-weight: 700; border-radius: 10px; padding: 1px 7px; display: inline-block; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .details { white-space: pre-wrap; max-width: 320px; }
+  footer { margin-top: 10px; color: #5b6472; font-size: 10px; }
+</style></head><body>
+<header>${COMPANY_LOGOS.map((l) => `<img src="${l.src}" alt="${esc(l.name)}">`).join("")}
+  <div class="t"><h1>Payroll Update Requests</h1><h2>${esc(title)}</h2></div></header>
+<div class="meta">${esc(meta)} \xB7 Generated ${esc(fmtDateTime(Date.now()))}</div>
+<div class="counts">${counts.map(([l, n, fg, bg]) => `<div style="color:#${fg};background:#${bg}"><b>${n}</b><span>${esc(l)}</span></div>`).join("")}</div>
+${list.length ? `<table><thead><tr>${cols.map(([h]) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+${list.map((r) => `<tr>${cols.map(([h, , fn]) => {
+    let v = esc(fn(r) || "");
+    if (h === "Reference") return `<td class="ref">${v}</td>`;
+    if (h === "Status") {
+      let [fg, bg] = STATUS_COLORS[r.status] || ["1d2430", "ffffff"];
+      return `<td><span class="st" style="color:#${fg};background:#${bg}">${v}</span></td>`;
+    }
+    return h === "Details" ? `<td class="details">${v}</td>` : `<td>${v}</td>`;
+  }).join("")}</tr>`).join("")}
+</tbody></table>` : "<p><i>No requests in this period.</i></p>"}
+<footer>${list.length} request${list.length === 1 ? "" : "s"}</footer>
+<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+</body></html>`), w.document.close();
+}
+
+// js/emails.js
+function summary(req) {
+  return [
+    `Reference:   ${req.ref}`,
+    `Request:     ${req.reason}`,
+    `Company:     ${req.company}`,
+    `Department:  ${req.dept}`,
+    `Employee #:  ${req.employeeNo}`,
+    `Employee:    ${req.employeeName}`,
+    `Email:       ${req.email}`,
+    `Pay period:  ${req.payPeriodLabel}`
+  ].join(`
+`);
+}
+function details(req) {
+  let d = String(req.details || "");
+  return d.length > 1200 ? d.slice(0, 1200) + `
+[\u2026shortened \u2014 full details are in the portal]` : d;
+}
+var uniq = (xs) => [...new Set(xs.filter(Boolean).map((x) => x.trim().toLowerCase()))];
+function buildDraft(event, req, settings, actor = "") {
+  let portal = settings.portalUrl ? settings.portalUrl.replace(/#.*$/, "") : "", users = (settings.supervisors || []).filter((u) => u.active !== !1), supervisors = uniq(users.filter((u) => u.role !== "payroll" && (u.depts || []).includes(req.dept)).map((u) => u.email)), payroll = uniq([...settings.payrollEmails || [], ...users.filter((u) => u.role === "payroll").map((u) => u.email)]), subj = (s) => `${s}: ${req.reason} \u2013 ${req.employeeName} (#${req.employeeNo}) \u2013 ${req.ref}`, sign = actor ? `
+
+Thank you,
+${actor}` : `
+
+Thank you`;
+  if (event === "submitted") {
+    let to = req.requiresSupervisor && supervisors.length ? supervisors : payroll;
+    return {
+      to,
+      cc: uniq([req.email]),
+      subject: subj("Payroll update request"),
+      body: `Hello,
+
+I submitted a payroll update request. Please review it${portal ? ` in the portal: ${portal}#/dashboard` : " in the payroll portal"}.
+
+${summary(req)}
+
+Details:
+${details(req)}
+
+Thank you,
+${req.employeeName}`,
+      note: to.length ? `Send this email to let ${req.requiresSupervisor && supervisors.length ? "your supervisor" : "Payroll"} know about your request.` : "No supervisor or Payroll email is set up yet, so add the recipient yourself."
+    };
+  }
+  return event === "approved" ? {
+    to: uniq([req.email]),
+    cc: req.requiresSupervisor ? payroll : [],
+    subject: subj("Approved"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request was approved${req.requiresSupervisor ? " and sent to Payroll for processing" : ""}.${req.approvedNote ? `
+
+Note: ${req.approvedNote}` : ""}
+
+${summary(req)}${sign}`,
+    note: req.requiresSupervisor && payroll.length ? "Payroll is copied so they know it is ready to process." : ""
+  } : event === "processed" ? {
+    to: uniq([req.email]),
+    cc: [],
+    subject: subj("Processed"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request has been processed in the payroll system for ${req.payPeriodLabel}.${req.processedNote ? `
+
+Note: ${req.processedNote}` : ""}
+
+${summary(req)}${sign}`,
+    note: ""
+  } : event === "rejected" ? {
+    to: uniq([req.email]),
+    cc: [],
+    subject: subj("Not approved"),
+    body: `Hi ${req.employeeName},
+
+Your payroll update request was not approved.
+
+Reason: ${req.rejectedReason}
+
+${summary(req)}
+
+If you have questions, please contact your supervisor or Payroll.${sign}`,
+    note: ""
+  } : null;
+}
+var q = (params) => Object.entries(params).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+function mailtoLink(d) {
+  return `mailto:${d.to.map(encodeURIComponent).join(",")}?${q({ cc: d.cc.join(","), subject: d.subject, body: d.body })}`;
+}
+function gmailLink(d) {
+  return `https://mail.google.com/mail/?${q({ view: "cm", fs: "1", to: d.to.join(","), cc: d.cc.join(","), su: d.subject, body: d.body })}`;
+}
+function outlookWebLink(d) {
+  return `https://outlook.office.com/mail/deeplink/compose?${q({ to: d.to.join(","), cc: d.cc.join(","), subject: d.subject, body: d.body })}`;
+}
+
+// js/app.js
+var $2 = (sel, root = document) => root.querySelector(sel), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[c]), fmtDate = (iso) => iso ? (/* @__PURE__ */ new Date(iso + "T00:00:00")).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" }) : "", fmtDateTime = (ms) => ms ? new Date(ms).toLocaleString(void 0, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "", fmtDuration = (ms) => {
+  if (ms == null || Number.isNaN(ms)) return "\u2014";
+  let h = ms / 36e5;
+  return h < 24 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} days`;
+}, avg = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null, STATUS = {
+  pending_supervisor: "Waiting for supervisor",
+  pending_payroll: "Waiting for payroll",
+  approved: "Approved \xB7 to process",
+  processed: "Processed",
+  rejected: "Rejected"
+}, badge = (s) => `<span class="badge b-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+function toast(msg) {
+  let t = $2("#toast");
+  t.textContent = msg, t.classList.add("show"), clearTimeout(toast.timer), toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+async function makeRef(p) {
+  let n;
+  try {
+    n = await nextNumber(periodKey(p));
+  } catch (ex) {
+    console.warn("counter failed", ex);
+  }
+  return n || (n = Number(String(Date.now()).slice(-4)) + 1e3), { ref: `PP${p.num}-${p.year}-${String(n).padStart(3, "0")}`, refNo: n };
+}
+function download(name, text, type) {
+  let blob = new Blob([text], { type }), a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a), a.click(), setTimeout(() => {
+    URL.revokeObjectURL(a.href), a.remove();
+  }, 500);
+}
+var state = {
+  settings: null,
+  requests: [],
+  requestsError: null,
+  session: null,
+  // { kind: 'staff'|'admin', role: 'payroll'|'supervisor'|'admin', supervisorId, name }
+  tab: "requests",
+  filters: { period: null, status: "action", reason: "", dept: "", q: "" },
+  kpiPeriod: null,
+  draft: null,
+  unsub: null
+}, app = () => $2("#app"), isPayroll = () => ["payroll", "admin"].includes(state.session?.role), isAdmin = () => state.session?.role === "admin", currentPeriod = () => findPeriod(state.settings.payPeriods, todayISO()), actorName = () => state.session?.name || "Staff", supervisor = () => state.settings.supervisors.find((s) => s.id === state.session?.supervisorId);
+function renderLogos() {
+  $2("#logos").innerHTML = COMPANY_LOGOS.map((l, i) => `${i ? '<span class="sep"></span>' : ""}<img src="${esc(l.src)}" alt="${esc(l.name)}" data-alt-class="${i ? "alt" : ""}">`).join(""), $2("#logos").querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => {
+      let span = document.createElement("span");
+      span.className = `logo-text ${img.dataset.altClass}`, span.textContent = img.alt, img.replaceWith(span);
+    }, { once: !0 });
+  });
+}
+function renderNav() {
+  let s = state.session, route2 = location.hash.replace(/^#/, "") || "/", html = "";
+  if (s && route2 !== "/") {
+    let roleName = s.role === "supervisor" ? `Supervisor \xB7 ${esc(s.name)}` : s.role === "admin" ? "Main Admin" : `Payroll Coordinator \xB7 ${esc(s.name)}`;
+    html += `<span class="who">${roleName}</span><button class="btn btn-sm" data-action="logout">Sign out</button>`;
+  } else route2 === "/" ? html += '<a class="btn btn-sm btn-ghost" href="#/dashboard">Staff sign in</a>' : html += '<a class="btn btn-sm btn-ghost" href="#/">Request form</a>';
+  $2("#topnav").innerHTML = html;
+}
+async function route() {
+  let r = location.hash.replace(/^#/, "") || "/";
+  if (closeModal(), r === "/" || r === "") renderForm();
+  else if (r === "/dashboard" || r === "/admin") {
+    let wantAdmin = r === "/admin", s = state.session;
+    s && signedInKind() === s.kind && (!wantAdmin || s.kind === "admin") ? renderDashboard() : wantAdmin ? renderAdminGate() : renderLogin();
+  } else {
+    location.hash = "#/";
+    return;
+  }
+  renderNav();
+}
+function renderForm() {
+  stopListening();
+  let st = state.settings, p = currentPeriod(), opt = (xs) => xs.map((x) => `<option>${esc(x)}</option>`).join("");
+  app().innerHTML = `
+  <div class="form-wrap">
+    <div class="form-head">
+      <h1>Payroll update request</h1>
+      <p>Fill in the form and submit. Your email app then opens with a message to your supervisor or Payroll, ready to send. You will get an email when your request is approved and when it is processed.</p>
+    </div>
+    <div class="period-banner">
+      <span>Current: <b>${esc(periodLabel(p))}</b></span>
+      <span>Period ending <b>${esc(fmtDate(p.ending))}</b></span>
+      <span>Processing <b>${esc(fmtDate(p.processing))}</b></span>
+      <span>Pay date <b>${esc(fmtDate(p.payment))}</b></span>
+    </div>
+    <form class="card card-pad stack" id="req-form" novalidate>
+      <div class="grid-2">
+        <label class="field"><span>Company</span>
+          <select name="company" required><option value="">Select company\u2026</option>${opt(st.companies)}</select></label>
+        <label class="field"><span>Department</span>
+          <select name="dept" required><option value="">Select department\u2026</option>${opt(st.departments)}</select></label>
+      </div>
+      <div class="grid-2">
+        <label class="field"><span>Employee #</span>
+          <input type="text" name="employeeNo" required autocomplete="off" inputmode="numeric"></label>
+        <label class="field"><span>Employee name</span>
+          <input type="text" name="employeeName" required autocomplete="name"></label>
+      </div>
+      <label class="field"><span>Email <em>(Outlook, Gmail or any email \u2014 for status updates)</em></span>
+        <input type="email" name="email" required autocomplete="email"></label>
+      <div class="field"><span>Request reason</span>
+        <div class="reason-grid" role="radiogroup">
+          ${st.reasons.map((r, i) => `
+          <label class="reason-tile">
+            <input type="radio" name="reason" value="${esc(r.name)}"  required>
+            <span class="tile"><b>${esc(r.name)}</b><small>${r.requiresSupervisor ? "Reviewed by your supervisor, then Payroll" : "Sent to Payroll"}</small></span>
+          </label>`).join("")}
+        </div>
+      </div>
+      <label class="field"><span>Details <em>(dates, hours, what needs fixing \u2014 you can copy and paste here)</em></span>
+        <textarea name="details" required maxlength="8000" placeholder="Example: Forgot to punch out on Dec 14. Worked 7:00 AM \u2013 3:30 PM."></textarea></label>
+      <div class="form-actions">
+        <span class="error-text" id="form-error"></span>
+        <button class="btn btn-primary btn-lg" type="submit">Submit request</button>
+      </div>
+    </form>
+  </div>`, $2("#req-form").addEventListener("submit", submitForm);
+}
+async function submitForm(e) {
+  e.preventDefault();
+  let f = e.target, data = Object.fromEntries(new FormData(f)), err = $2("#form-error"), missing = [];
+  if (data.company || missing.push("company"), data.dept || missing.push("department"), data.employeeNo?.trim() || missing.push("employee #"), data.employeeName?.trim() || missing.push("name"), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "") || missing.push("a valid email"), data.reason || missing.push("request reason"), data.details?.trim() || missing.push("details"), missing.length) {
+    err.textContent = `Please add ${missing.join(", ")}.`;
+    return;
+  }
+  err.textContent = "";
+  let reason = state.settings.reasons.find((r) => r.name === data.reason), p = currentPeriod(), now = Date.now(), btn0 = f.querySelector("button[type=submit]");
+  btn0.disabled = !0, btn0.textContent = "Submitting\u2026";
+  let { ref, refNo } = await makeRef(p), req = {
+    ref,
+    refNo,
+    company: data.company,
+    dept: data.dept,
+    employeeNo: data.employeeNo.trim(),
+    employeeName: data.employeeName.trim(),
+    email: data.email.trim().toLowerCase(),
+    reason: data.reason,
+    details: data.details.trim(),
+    requiresSupervisor: !!reason?.requiresSupervisor,
+    status: reason?.requiresSupervisor ? "pending_supervisor" : "pending_payroll",
+    payPeriodKey: periodKey(p),
+    payPeriodLabel: periodLabel(p),
+    createdAt: now,
+    history: [{ at: now, by: data.employeeName.trim(), role: "employee", action: "Submitted" }]
+  }, btn = f.querySelector("button[type=submit]");
+  btn.disabled = !0, btn.textContent = "Submitting\u2026";
+  try {
+    await createRequest(req), app().innerHTML = `
+    <div class="form-wrap"><div class="card success">
+      <div class="check">\u2713</div>
+      <h1>Request submitted</h1>
+      <div class="ref">${esc(req.ref)}</div>
+      <p class="muted">Logged in ${esc(req.payPeriodLabel)}. ${req.requiresSupervisor ? "Your supervisor will review it first." : "Payroll will review it."}</p>
+      <div style="text-align:left;margin-top:24px">${draftPanel(buildDraft("submitted", req, portalSettings(), req.employeeName))}</div>
+      <p style="margin-top:24px"><button class="btn" data-action="new-request">Submit another request</button></p>
+    </div></div>`, window.scrollTo(0, 0), openDraft();
+  } catch (ex) {
+    console.error(ex), err.textContent = "Could not submit. Please check your connection and try again.", btn.disabled = !1, btn.textContent = "Submit request";
+  }
+}
+var GEAR_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+function renderLogin() {
+  stopListening(), app().innerHTML = `
+  <div class="login card card-pad" style="position:relative">
+    <button class="btn btn-ghost btn-sm gear-btn" data-action="open-gear" title="Main Admin" aria-label="Main Admin sign in">${GEAR_SVG}</button>
+    <h1>Staff sign in</h1>
+    <p class="muted small">For Supervisors and Payroll Coordinators.</p>
+    <form id="login-form" class="stack" style="margin-top:16px">
+      <label class="field"><span>Username</span><input type="text" name="user" autocomplete="username" autocapitalize="off" required autofocus></label>
+      <label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required></label>
+      <span class="error-text" id="login-error"></span>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+    <p class="small muted" style="margin-top:16px">Forgot your password? Ask the Main Admin to reset it.</p>
+  </div>`, $2("#login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let btn = e.target.querySelector("button");
+    btn.disabled = !0, state.settings = await getSettings().catch(() => state.settings);
+    let res = await loginUser(state.settings, e.target.user.value, e.target.pw.value);
+    if (btn.disabled = !1, typeof res == "string") {
+      $2("#login-error").textContent = res;
+      return;
+    }
+    state.session = { kind: "staff", role: res.role === "payroll" ? "payroll" : "supervisor", supervisorId: res.id, name: res.name }, state.filters.status = "action", state.tab = "requests", saveSession(state.session), renderDashboard(), renderNav();
+  });
+}
+function renderAdminGate() {
+  stopListening(), app().innerHTML = `
+  <div class="login card card-pad">
+    <h1>${GEAR_SVG} Main Admin</h1>
+    <form id="code-form" class="stack" style="margin-top:16px">
+      <label class="field"><span>Admin code</span><input type="password" name="code" inputmode="numeric" autocomplete="off" required autofocus></label>
+      <span class="error-text" id="code-error"></span>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Continue</button>
+    </form>
+    <p class="small muted" style="margin-top:16px"><a href="#/dashboard">Back to staff sign in</a></p>
+  </div>`, $2("#code-form").addEventListener("submit", async (e) => {
+    if (e.preventDefault(), !(await sha256(e.target.code.value.trim()) === state.settings.adminCodeHash)) {
+      $2("#code-error").textContent = "Wrong code.";
+      return;
+    }
+    renderAdminPassword();
+  });
+}
+function renderAdminPassword() {
+  app().innerHTML = `
+  <div class="login card card-pad">
+    <h1>${GEAR_SVG} Admin login</h1>
+    <form id="admin-form" class="stack" style="margin-top:16px">
+      <label class="field"><span>Admin password</span><input type="password" name="pw" autocomplete="current-password" required autofocus></label>
+      <span class="error-text" id="admin-error"></span>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+    <p class="small muted" style="margin-top:16px"><a href="#/dashboard">Back to staff sign in</a></p>
+  </div>`, $2("#admin-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let btn = e.target.querySelector("button");
+    btn.disabled = !0;
+    let ok = await loginAdmin(state.settings, e.target.pw.value);
+    if (btn.disabled = !1, !ok) {
+      $2("#admin-error").textContent = "Wrong password.";
+      return;
+    }
+    state.session = { kind: "admin", role: "admin", name: "Main Admin" }, saveSession(state.session), location.hash !== "#/admin" ? location.hash = "#/admin" : route();
+  });
+}
+function startListening() {
+  state.unsub || (state.unsub = subscribeRequests((list, err) => {
+    state.requestsError = err || null, list && (state.requests = list.sort((a, b) => b.createdAt - a.createdAt)), $2("#dash-body") && renderTab(!0);
+  }));
+}
+function stopListening() {
+  state.unsub && (state.unsub(), state.unsub = null);
+}
+function visibleRequests() {
+  if (state.session.role === "supervisor") {
+    let depts = supervisor()?.depts || [];
+    return state.requests.filter((r) => r.requiresSupervisor && depts.includes(r.dept));
+  }
+  return state.requests;
+}
+function needsMyAction(r) {
+  return state.session.role === "supervisor" ? r.status === "pending_supervisor" : ["pending_payroll", "approved"].includes(r.status);
+}
+function renderDashboard() {
+  state.filters.period || (state.filters.period = periodKey(currentPeriod())), state.kpiPeriod || (state.kpiPeriod = `year:${currentPeriod().year}`), !isPayroll() && state.tab !== "requests" && (state.tab = "requests"), !isAdmin() && ["settings", "kpi"].includes(state.tab) && (state.tab = "requests"), state.reportPeriod || (state.reportPeriod = periodKey(currentPeriod()));
+  let s = state.session, title = s.role === "supervisor" ? "Supervisor dashboard" : s.role === "admin" ? "Main Admin" : "Payroll Coordinator dashboard", sub = s.role === "supervisor" ? `Time card and OT requests for ${esc((supervisor()?.depts || []).join(", ") || "no departments yet")}` : "All requests, tracked by pay period";
+  app().innerHTML = `
+    <div class="dash-head">
+      <div><h1>${title}</h1><p class="muted" style="margin:4px 0 0">${sub}</p></div>
+      <div class="muted small">Current: <b>${esc(periodLabel(currentPeriod()))}</b> \xB7 processing ${esc(fmtDate(currentPeriod().processing))}</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab ${state.tab === "requests" ? "active" : ""}" data-tab="requests">Requests</button>
+      ${isPayroll() ? `<button class="tab ${state.tab === "reports" ? "active" : ""}" data-tab="reports">Reports</button>` : ""}
+      ${isAdmin() ? `<button class="tab ${state.tab === "kpi" ? "active" : ""}" data-tab="kpi">KPI</button>` : ""}
+      ${isAdmin() ? `<button class="tab ${state.tab === "settings" ? "active" : ""}" data-tab="settings">Admin settings</button>` : ""}
+    </div>
+    <div id="dash-body"></div>`, startListening(), renderTab();
+}
+function renderTab(fromData = !1) {
+  state.tab === "requests" ? renderRequestsTab(fromData) : state.tab === "reports" ? renderReportsTab() : state.tab === "kpi" ? renderKpiTab() : state.tab === "settings" && !fromData && renderSettingsTab();
+}
+function periodOptions(selected, { includeAll = !0, includeYears = !1 } = {}) {
+  let pp = [...state.settings.payPeriods].sort((a, b) => b.ending.localeCompare(a.ending)), today = todayISO(), years = [...new Set(pp.map((p) => p.year))], html = "";
+  return includeAll && (html += `<option value="all" ${selected === "all" ? "selected" : ""}>All pay periods</option>`), includeYears && (html += years.map((y) => `<option value="year:${y}" ${selected === `year:${y}` ? "selected" : ""}>All of ${y}</option>`).join("")), html += pp.filter((p) => p.ending <= addMonths(today) || periodKey(p) === selected).map((p) => `<option value="${periodKey(p)}" ${selected === periodKey(p) ? "selected" : ""}>${esc(periodLabel(p))} (ends ${esc(fmtDate(p.ending))})</option>`).join(""), html;
+}
+function addMonths(iso) {
+  let d = /* @__PURE__ */ new Date(iso + "T00:00:00");
+  return d.setMonth(d.getMonth() + 1), todayISO(d);
+}
+function matchesPeriod(r, sel) {
+  return !sel || sel === "all" ? !0 : sel.startsWith("year:") ? r.payPeriodKey?.startsWith(sel.slice(5) + "-") : r.payPeriodKey === sel;
+}
+function renderRequestsTab(fromData) {
+  let body = $2("#dash-body"), f = state.filters, base = visibleRequests(), inPeriod = base.filter((r) => matchesPeriod(r, f.period)), actionAll = base.filter(needsMyAction), counts = {
+    action: actionAll.length,
+    pending_supervisor: inPeriod.filter((r) => r.status === "pending_supervisor").length,
+    approved: inPeriod.filter((r) => r.status === "approved" || r.status === "pending_payroll").length,
+    processed: inPeriod.filter((r) => r.status === "processed").length,
+    rejected: inPeriod.filter((r) => r.status === "rejected").length
+  }, reasons = state.session.role === "supervisor" ? state.settings.reasons.filter((r) => r.requiresSupervisor) : state.settings.reasons, depts = state.session.role === "supervisor" ? supervisor()?.depts || [] : state.settings.departments;
+  (!fromData || !$2("#req-filters")) && (body.innerHTML = `
+    <div class="counts" id="counts"></div>
+    <div class="filters" id="req-filters">
+      <select data-filter="period" aria-label="Pay period">${periodOptions(f.period)}</select>
+      <select data-filter="status" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="action">Needs my action</option>
+        ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}
+      </select>
+      <select data-filter="reason" aria-label="Reason"><option value="">All reasons</option>${reasons.map((r) => `<option>${esc(r.name)}</option>`).join("")}</select>
+      <select data-filter="dept" aria-label="Department"><option value="">All departments</option>${depts.map((d) => `<option>${esc(d)}</option>`).join("")}</select>
+      <input type="search" data-filter="q" placeholder="Search name, employee #, reference\u2026" value="${esc(f.q)}" aria-label="Search">
+    </div>
+    <div class="card table-card" id="req-table"></div>`, body.querySelector("[data-filter=status]").value = f.status, body.querySelector("[data-filter=reason]").value = f.reason, body.querySelector("[data-filter=dept]").value = f.dept);
+  let countDefs = [
+    ["action", "Needs my action"],
+    ["pending_supervisor", "Waiting for supervisor"],
+    ["approved", state.session.role === "supervisor" ? "With Payroll" : "To process"],
+    ["processed", "Processed"],
+    ["rejected", "Rejected"]
+  ];
+  $2("#counts").innerHTML = countDefs.map(([k, l]) => `<button class="count ${f.status === k || k === "approved" && f.status === "approved_or_payroll" ? "active" : ""}" data-count="${k}"><span class="n">${counts[k]}</span><span class="l">${l}</span></button>`).join("");
+  let list = f.status === "action" ? actionAll : inPeriod;
+  if (f.status && f.status !== "action" && (list = f.status === "approved_or_payroll" ? list.filter((r) => r.status === "approved" || r.status === "pending_payroll") : list.filter((r) => r.status === f.status)), f.reason && (list = list.filter((r) => r.reason === f.reason)), f.dept && (list = list.filter((r) => r.dept === f.dept)), f.q) {
+    let q2 = f.q.toLowerCase();
+    list = list.filter((r) => [r.ref, r.employeeName, r.employeeNo, r.email, r.details].some((v) => String(v || "").toLowerCase().includes(q2)));
+  }
+  let table = $2("#req-table");
+  if (state.requestsError) {
+    table.innerHTML = `<div class="empty">Could not load requests (${esc(state.requestsError.code || state.requestsError.message)}). Please sign out and sign in again.</div>`;
+    return;
+  }
+  if (!list.length) {
+    table.innerHTML = `<div class="empty">${f.status === "action" ? "Nothing needs your action right now." : "No requests match these filters."}</div>`;
+    return;
+  }
+  table.innerHTML = `
+  <table class="data">
+    <thead><tr><th>Reference</th><th>Submitted</th><th>Employee</th><th>Dept</th><th>Reason</th><th>Status</th><th>Pay period</th><th>Details</th></tr></thead>
+    <tbody>${list.map((r) => `
+      <tr class="clickable" data-open="${esc(r.id)}" tabindex="0">
+        <td class="ref-cell">${esc(r.ref)}</td>
+        <td>${esc(fmtDateTime(r.createdAt))}</td>
+        <td>${esc(r.employeeName)}<div class="muted small">#${esc(r.employeeNo)} \xB7 ${esc(r.company)}</div></td>
+        <td>${esc(r.dept)}</td>
+        <td>${esc(r.reason)}</td>
+        <td>${badge(r.status)}</td>
+        <td class="small">${esc(r.payPeriodLabel)}</td>
+        <td><div class="details-preview">${esc(r.details)}</div></td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+function closeModal() {
+  $2("#modal-root").innerHTML = "";
+}
+function openRequest(id) {
+  let r = state.requests.find((x) => x.id === id);
+  if (!r) return;
+  let role = state.session.role, actions = [];
+  role === "supervisor" && r.status === "pending_supervisor" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve", "btn-ok"]), isPayroll() && (r.status === "pending_supervisor" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve for supervisor", "btn"]), r.status === "pending_payroll" && actions.push(["reject", "Reject", "btn-bad"], ["approve", "Approve", "btn-ok"]), r.status === "approved" && actions.push(["reject", "Reject", "btn-bad"], ["process", "Mark as processed", "btn-primary"]));
+  let pp = [...state.settings.payPeriods].sort((a, b) => b.ending.localeCompare(a.ending));
+  $2("#modal-root").innerHTML = `
+  <div class="modal-backdrop" data-action="close-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <div class="modal-head">
+        <div><h2 id="m-title">${esc(r.reason)} \xB7 ${esc(r.employeeName)}</h2><div class="muted small" style="margin-top:4px">${esc(r.ref)} \xB7 submitted ${esc(fmtDateTime(r.createdAt))}</div></div>
+        <div class="row">${badge(r.status)}<button class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">\u2715</button></div>
+      </div>
+      <div class="modal-body">
+        <dl class="kv">
+          <dt>Company</dt><dd>${esc(r.company)}</dd>
+          <dt>Department</dt><dd>${esc(r.dept)}</dd>
+          <dt>Employee #</dt><dd>${esc(r.employeeNo)}</dd>
+          <dt>Email</dt><dd>${esc(r.email)}</dd>
+          <dt>Pay period</dt><dd>${isPayroll() ? `<select id="m-period" style="max-width:320px;padding:6px 8px">${pp.map((p) => `<option value="${periodKey(p)}" ${periodKey(p) === r.payPeriodKey ? "selected" : ""}>${esc(periodLabel(p))} (ends ${esc(fmtDate(p.ending))})</option>`).join("")}</select>` : esc(r.payPeriodLabel)}</dd>
+          <dt>Route</dt><dd>${r.requiresSupervisor ? "Supervisor \u2192 Payroll" : "Payroll"}</dd>
+        </dl>
+        <div class="section-label">Details</div>
+        <div class="details-box">${esc(r.details)}</div>
+        ${r.status === "rejected" ? `<div class="section-label">Rejection reason (${esc(r.rejectedBy)})</div><div class="details-box reject-box">${esc(r.rejectedReason)}</div>` : ""}
+        <div class="section-label">History</div>
+        <ul class="timeline">${(r.history || []).map((h) => `<li><b>${esc(h.action)}</b> by ${esc(h.by)} <span class="muted small">\xB7 ${esc(fmtDateTime(h.at))}</span>${h.note ? `<div class="muted small">${esc(h.note)}</div>` : ""}</li>`).join("")}</ul>
+        <div id="m-note-wrap" hidden>
+          <label class="field" style="margin-top:12px"><span id="m-note-label">Note</span><textarea id="m-note" style="min-height:90px"></textarea></label>
+          <span class="error-text" id="m-error"></span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        ${isAdmin() ? `<button class="btn btn-sm btn-ghost btn-bad" data-action="delete-request" data-id="${esc(r.id)}" style="margin-right:auto">Delete</button>` : ""}
+        ${actions.map(([a, l, c]) => `<button class="btn ${c}" data-req-action="${a}" data-id="${esc(r.id)}">${l}</button>`).join("")}
+        ${actions.length ? "" : '<button class="btn" data-action="close-modal">Close</button>'}
+      </div>
+    </div>
+  </div>`;
+  let sel = $2("#m-period");
+  sel && sel.addEventListener("change", async () => {
+    let p = state.settings.payPeriods.find((x) => periodKey(x) === sel.value);
+    await updateRequest(
+      r.id,
+      { payPeriodKey: periodKey(p), payPeriodLabel: periodLabel(p) },
+      { at: Date.now(), by: actorName(), role: state.session.role, action: `Moved to ${periodLabel(p)}` }
+    ), toast("Pay period updated");
+  });
+}
+var pendingAction = null;
+async function requestAction(action, id) {
+  let r = state.requests.find((x) => x.id === id), wrap = $2("#m-note-wrap"), note = $2("#m-note");
+  if (pendingAction !== `${action}:${id}`) {
+    pendingAction = `${action}:${id}`, wrap.hidden = !1, $2("#m-note-label").innerHTML = action === "reject" ? "Reason for rejection <em>(sent to the employee)</em>" : "Note <em>(optional, included in the employee's email)</em>", document.querySelectorAll("[data-req-action]").forEach((b) => {
+      b.textContent = b.dataset.reqAction === action ? `Confirm ${b.textContent.replace(/^Confirm /, "").toLowerCase()}` : b.textContent.replace(/^Confirm /, "");
+    }), note.focus();
+    return;
+  }
+  let text = note.value.trim();
+  if (action === "reject" && !text) {
+    $2("#m-error").textContent = "Please enter a reason for the rejection.";
+    return;
+  }
+  let now = Date.now(), by = actorName(), patch, event, label;
+  action === "approve" ? (patch = { status: "approved", approvedBy: by, approvedAt: now, approvedNote: text, approvedRole: state.session.role }, r.requiresSupervisor && (patch.supervisorAt = now), event = "approved", label = "Approved") : action === "process" ? (patch = { status: "processed", processedBy: by, processedAt: now, processedNote: text }, event = "processed", label = "Processed in payroll") : (patch = { status: "rejected", rejectedBy: by, rejectedAt: now, rejectedReason: text, rejectedRole: state.session.role }, r.requiresSupervisor && r.status === "pending_supervisor" && (patch.supervisorAt = now), event = "rejected", label = "Rejected"), document.querySelectorAll(".modal-foot button").forEach((b) => {
+    b.disabled = !0;
+  });
+  try {
+    await updateRequest(id, patch, { at: now, by, role: state.session.role, action: label, note: text }), pendingAction = null, showDraftModal(label, buildDraft(event, { ...r, ...patch }, portalSettings(), by));
+  } catch (ex) {
+    console.error(ex), $2("#m-error").textContent = "Could not save. Please try again.", document.querySelectorAll(".modal-foot button").forEach((b) => {
+      b.disabled = !1;
+    });
+  }
+}
+function portalSettings() {
+  return { ...state.settings, portalUrl: state.settings.portalUrl || location.href };
+}
+function draftPanel(d) {
+  return d ? `
+  <div class="draft card" id="draft">
+    <div class="draft-head"><b>Send the email</b><span class="muted small">${esc(d.note || "Your email app opens with this filled in. Check it and press Send.")}</span></div>
+    <dl class="kv">
+      <dt>To</dt><dd>${esc(d.to.join(", ") || "\u2014 add the recipient \u2014")}</dd>
+      ${d.cc.length ? `<dt>CC</dt><dd>${esc(d.cc.join(", "))}</dd>` : ""}
+      <dt>Subject</dt><dd>${esc(d.subject)}</dd>
+    </dl>
+    <pre class="details-box draft-body">${esc(d.body)}</pre>
+    <div class="row" style="margin-top:12px">
+      <a class="btn btn-primary" id="draft-mailto" href="${esc(mailtoLink(d))}">Open in my email app</a>
+      <a class="btn" href="${esc(outlookWebLink(d))}" target="_blank" rel="noopener">Outlook on the web</a>
+      <a class="btn" href="${esc(gmailLink(d))}" target="_blank" rel="noopener">Gmail</a>
+      <button class="btn btn-ghost" data-action="copy-draft">Copy text</button>
+    </div>
+  </div>` : "";
+}
+function openDraft() {
+  let a = $2("#draft-mailto");
+  a && (window.location.href = a.href);
+}
+function showDraftModal(label, d) {
+  $2("#modal-root").innerHTML = `
+  <div class="modal-backdrop" data-action="close-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <div class="modal-head"><div><h2 id="d-title">${esc(label)}</h2><div class="muted small" style="margin-top:4px">Saved. Now send the email to let them know.</div></div>
+        <button class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">\u2715</button></div>
+      <div class="modal-body">${draftPanel(d)}</div>
+      <div class="modal-foot"><button class="btn" data-action="close-modal">Done</button></div>
+    </div>
+  </div>`, openDraft();
+}
+function hbars(entries) {
+  let max = Math.max(1, ...entries.map(([, v]) => v));
+  return entries.length ? entries.map(([k, v]) => `<div class="hbar"><span title="${esc(k)}">${esc(k)}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><span class="num">${v}</span></div>`).join("") : '<p class="muted small">No data yet.</p>';
+}
+var countBy = (list, fn, keys) => {
+  let m = new Map((keys || []).map((k) => [k, 0]));
+  return list.forEach((r) => {
+    let k = fn(r);
+    m.set(k, (m.get(k) || 0) + 1);
+  }), [...m.entries()];
+};
+function renderKpiTab() {
+  let body = $2("#dash-body"), sel = state.kpiPeriod, list = state.requests.filter((r) => matchesPeriod(r, sel)), done = list.filter((r) => r.status === "processed"), rejected = list.filter((r) => r.status === "rejected"), open = list.filter((r) => ["pending_supervisor", "pending_payroll", "approved"].includes(r.status)), decided = done.length + rejected.length + list.filter((r) => r.status === "approved").length, avgProcess = avg(done.filter((r) => r.processedAt).map((r) => r.processedAt - r.createdAt)), avgSup = avg(list.filter((r) => r.requiresSupervisor && r.supervisorAt).map((r) => r.supervisorAt - r.createdAt)), overdue = open.filter((r) => {
+    let p = state.settings.payPeriods.find((x) => periodKey(x) === r.payPeriodKey);
+    return p && todayISO() > p.processing;
+  }), year = sel.startsWith("year:") ? Number(sel.slice(5)) : Number(sel.split("-")[0] || currentPeriod().year) || currentPeriod().year, perPeriod = state.settings.payPeriods.filter((p) => p.year === year).sort((a, b) => a.num - b.num).map((p) => [p, state.requests.filter((r) => r.payPeriodKey === periodKey(p)).length]), maxPP = Math.max(1, ...perPeriod.map(([, v]) => v)), curKey = periodKey(currentPeriod());
+  body.innerHTML = `
+  <div class="row" style="margin-bottom:16px">
+    <select id="kpi-period" style="max-width:340px">${periodOptions(sel, { includeAll: !0, includeYears: !0 })}</select>
+  </div>
+  <div class="kpi-tiles">
+    <div class="card kpi"><div class="v">${list.length}</div><div class="l">Requests</div><div class="s">${open.length} open</div></div>
+    <div class="card kpi"><div class="v">${done.length}</div><div class="l">Processed</div><div class="s">${list.length ? Math.round(done.length / list.length * 100) : 0}% of requests</div></div>
+    <div class="card kpi"><div class="v">${decided ? Math.round(rejected.length / decided * 100) : 0}%</div><div class="l">Rejection rate</div><div class="s">${rejected.length} rejected</div></div>
+    <div class="card kpi"><div class="v">${overdue.length}</div><div class="l">Open past processing date</div><div class="s">Needs follow-up</div></div>
+    <div class="card kpi"><div class="v">${fmtDuration(avgProcess)}</div><div class="l">Avg. submit \u2192 processed</div></div>
+    <div class="card kpi"><div class="v">${fmtDuration(avgSup)}</div><div class="l">Avg. supervisor response</div></div>
+    <div class="card kpi"><div class="v">${list.filter((r) => r.status === "pending_supervisor").length}</div><div class="l">Waiting for supervisor</div></div>
+    <div class="card kpi"><div class="v">${list.filter((r) => ["pending_payroll", "approved"].includes(r.status)).length}</div><div class="l">Waiting for Payroll</div></div>
+  </div>
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h3>Requests per pay period \xB7 ${year}</h3>
+    <div class="cols">${perPeriod.map(([p, v]) => `<div class="col" title="${esc(periodLabel(p))}: ${v}"><div class="bar ${periodKey(p) === curKey ? "current" : ""}" style="height:${v / maxPP * 100}%">${v ? `<span>${v}</span>` : ""}</div><div class="x">${p.num}</div></div>`).join("")}</div>
+    <p class="muted small" style="margin:8px 0 0">Pay period number. The current period is highlighted.</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="card chart-card"><h3>By request reason</h3>${hbars(countBy(list, (r) => r.reason, state.settings.reasons.map((r) => r.name)))}</div>
+    <div class="card chart-card"><h3>By department</h3>${hbars(countBy(list, (r) => r.dept, state.settings.departments))}</div>
+    <div class="card chart-card"><h3>By status</h3>${hbars(countBy(list, (r) => STATUS[r.status] || r.status, Object.values(STATUS)))}</div>
+    <div class="card chart-card"><h3>By company</h3>${hbars(countBy(list, (r) => r.company, state.settings.companies))}</div>
+  </div>
+  ${overdue.length ? `<div class="card table-card"><table class="data"><thead><tr><th colspan="5">Open requests past their processing date</th></tr></thead><tbody>${overdue.map((r) => `<tr class="clickable" data-open="${esc(r.id)}"><td class="ref-cell">${esc(r.ref)}</td><td>${esc(r.employeeName)}</td><td>${esc(r.reason)}</td><td>${badge(r.status)}</td><td class="small">${esc(r.payPeriodLabel)}</td></tr>`).join("")}</tbody></table></div>` : ""}`, $2("#kpi-period").addEventListener("change", (e) => {
+    state.kpiPeriod = e.target.value, renderKpiTab();
+  });
+}
+function toCSV(list) {
+  let cols = [
+    ["Reference", (r) => r.ref],
+    ["Pay period", (r) => r.payPeriodLabel],
+    ["Submitted", (r) => fmtDateTime(r.createdAt)],
+    ["Company", (r) => r.company],
+    ["Department", (r) => r.dept],
+    ["Employee #", (r) => r.employeeNo],
+    ["Employee name", (r) => r.employeeName],
+    ["Email", (r) => r.email],
+    ["Reason", (r) => r.reason],
+    ["Status", (r) => STATUS[r.status] || r.status],
+    ["Details", (r) => r.details],
+    ["Approved by", (r) => r.approvedBy],
+    ["Approved at", (r) => fmtDateTime(r.approvedAt)],
+    ["Processed by", (r) => r.processedBy],
+    ["Processed at", (r) => fmtDateTime(r.processedAt)],
+    ["Rejected by", (r) => r.rejectedBy],
+    ["Rejection reason", (r) => r.rejectedReason],
+    ["History", (r) => (r.history || []).map((h) => `${fmtDateTime(h.at)} ${h.action} (${h.by})${h.note ? ": " + h.note : ""}`).join(" | ")]
+  ], cell = (v) => {
+    let s = String(v ?? "");
+    return /^[=+\-@]/.test(s) && (s = "'" + s), `"${s.replace(/"/g, '""')}"`;
+  };
+  return "\uFEFF" + [cols.map(([h]) => cell(h)).join(","), ...list.map((r) => cols.map(([, fn]) => cell(fn(r))).join(","))].join(`\r
+`);
+}
+function downloadBackup() {
+  let data = { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: state.settings, requests: state.requests };
+  download(`payroll-portal-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), "application/json"), download(`payroll-requests-all-${todayISO()}.csv`, toCSV([...state.requests].sort((a, b) => a.createdAt - b.createdAt)), "text/csv;charset=utf-8");
+}
+function renderSettingsTab() {
+  state.draft || (state.draft = structuredClone(state.settings));
+  let d = state.draft, years = [...new Set(d.payPeriods.map((p) => p.year))].sort();
+  (!state.ppYear || !years.includes(state.ppYear)) && (state.ppYear = currentPeriod().year);
+  let chipList = (key) => `
+    <div class="chips">${d[key].map((v, i) => `<span class="chip">${esc(v)}<button data-action="chip-del" data-key="${key}" data-i="${i}" aria-label="Remove ${esc(v)}">\xD7</button></span>`).join("") || '<span class="muted small">None yet</span>'}</div>
+    <div class="add-row"><input type="${key === "payrollEmails" ? "email" : "text"}" data-add-input="${key}" placeholder="Add\u2026"><button class="btn btn-sm" data-action="chip-add" data-key="${key}">Add</button></div>`;
+  $2("#dash-body").innerHTML = `
+  <div class="settings-grid">
+    <div class="card set-card"><h3>Companies</h3><p>Shown in the request form.</p>${chipList("companies")}</div>
+    <div class="card set-card"><h3>Departments</h3><p>Shown in the request form and used to route requests to supervisors.</p>${chipList("departments")}</div>
+
+    <div class="card set-card wide"><h3>Users</h3><p>Supervisors see and approve Time card and OT requests for the departments ticked. Payroll Coordinators see and process every request. Give each person a username and password to sign in.</p>
+      <div class="table-card"><table class="edit users-table"><thead><tr><th style="width:15%">Name</th><th style="width:18%">Email</th><th style="width:14%">Role</th><th>Departments</th><th style="width:22%">Login</th><th></th></tr></thead><tbody>
+      ${d.supervisors.map((u, i) => `<tr class="${u.active === !1 ? "user-off" : ""}">
+        <td><input type="text" data-sup="${i}" data-field="name" value="${esc(u.name)}" placeholder="Full name"></td>
+        <td><input type="email" data-sup="${i}" data-field="email" value="${esc(u.email)}" placeholder="name@company.com"></td>
+        <td><select data-sup="${i}" data-field="role" data-rerender="1">
+          <option value="supervisor" ${u.role !== "payroll" ? "selected" : ""}>Supervisor</option>
+          <option value="payroll" ${u.role === "payroll" ? "selected" : ""}>Payroll Coordinator</option></select></td>
+        <td>${u.role === "payroll" ? '<span class="muted small">All departments</span>' : `<div class="dept-checks">${d.departments.map((dep) => `<label><input type="checkbox" data-sup="${i}" data-dept="${esc(dep)}" ${(u.depts || []).includes(dep) ? "checked" : ""}>${esc(dep)}</label>`).join("")}</div>`}</td>
+        <td>${u.username ? `<div><b>${esc(u.username)}</b> ${u.active === !1 ? '<span class="badge b-rejected">Off</span>' : '<span class="badge b-processed">Active</span>'}</div>
+            <div class="row" style="gap:4px;margin-top:6px"><button class="btn btn-sm" data-action="user-reset" data-i="${i}">Change password</button>
+            <button class="btn btn-sm btn-ghost" data-action="user-toggle" data-i="${i}">${u.active === !1 ? "Turn on" : "Turn off"}</button></div>` : `<div class="login-new"><input type="text" data-new-user="${i}" placeholder="Username" autocomplete="off" autocapitalize="off">
+            <input type="password" data-new-pass="${i}" placeholder="Password (6+ characters)" autocomplete="new-password">
+            <button class="btn btn-sm btn-primary" data-action="user-create" data-i="${i}">Create login</button></div>`}</td>
+        <td><button class="btn btn-sm btn-ghost btn-bad" data-action="sup-del" data-i="${i}">Remove</button></td></tr>`).join("")}
+      </tbody></table></div>
+      <button class="btn btn-sm" data-action="sup-add" style="margin-top:10px">+ Add user</button>
+    </div>
+
+    <div class="card set-card"><h3>Other Payroll emails</h3><p>Payroll Coordinators' emails are used automatically. Add any other address that should get vacation / sick call emails and supervisor approvals.</p>${chipList("payrollEmails")}</div>
+
+    <div class="card set-card"><h3>Request reasons</h3><p>Ticked reasons go to the supervisor first; the others go straight to Payroll.</p>
+      <table class="edit"><thead><tr><th>Reason</th><th>Supervisor first</th><th></th></tr></thead><tbody>
+      ${d.reasons.map((r, i) => `<tr><td><input type="text" data-reason="${i}" value="${esc(r.name)}"></td><td><input type="checkbox" data-reason-sup="${i}" ${r.requiresSupervisor ? "checked" : ""} aria-label="Supervisor first"></td><td><button class="btn btn-sm btn-ghost btn-bad" data-action="reason-del" data-i="${i}">Remove</button></td></tr>`).join("")}
+      </tbody></table>
+      <button class="btn btn-sm" data-action="reason-add" style="margin-top:10px">+ Add reason</button>
+    </div>
+
+    <div class="card set-card wide"><h3>Admin sign-in</h3><p>The gear icon on the staff sign-in page asks for the admin code, then the admin password.</p>
+      <div class="grid-2">
+        <div class="stack">
+          <b class="small">Change admin password</b>
+          <input type="password" id="adm-cur" placeholder="Current admin password" autocomplete="current-password">
+          <input type="password" id="adm-new" placeholder="New password (6+ characters)" autocomplete="new-password">
+          <input type="password" id="adm-new2" placeholder="Repeat new password" autocomplete="new-password">
+          <div><button class="btn btn-sm btn-primary" data-action="admin-pw">Change admin password</button></div>
+        </div>
+        <div class="stack">
+          <b class="small">Change admin code (gear icon)</b>
+          <input type="password" id="adm-code" placeholder="New admin code" autocomplete="off" inputmode="numeric">
+          <input type="password" id="adm-code2" placeholder="Repeat new code" autocomplete="off" inputmode="numeric">
+          <div><button class="btn btn-sm btn-primary" data-action="admin-code">Change admin code</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card set-card wide"><h3>Portal web address</h3><p>Put in the emails so supervisors and Payroll can click straight to the dashboard.</p>
+      <label class="field"><input type="url" id="set-url" value="${esc(d.portalUrl)}" placeholder="https://yourname.github.io/payroll-portal/"></label>
+    </div>
+
+    <div class="card set-card wide"><h3>Pay period schedule</h3><p>Biweekly. A request is logged in the period whose 14 days include its submission date. Adjust dates for holidays here.</p>
+      <div class="row" style="margin-bottom:10px">
+        <select id="pp-year" style="max-width:140px">${years.map((y) => `<option ${y === state.ppYear ? "selected" : ""}>${y}</option>`).join("")}</select>
+        <button class="btn btn-sm" data-action="pp-extend">+ Add ${years[years.length - 1] + 1}</button>
+      </div>
+      <div class="table-card"><table class="edit"><thead><tr><th>Pay period</th><th>Processing date</th><th>Period ending</th><th>Payment date</th></tr></thead><tbody>
+      ${d.payPeriods.map((p, i) => p.year !== state.ppYear ? "" : `<tr><td><b>${p.num}</b></td>
+        <td><input type="date" data-pp="${i}" data-field="processing" value="${p.processing}"></td>
+        <td><input type="date" data-pp="${i}" data-field="ending" value="${p.ending}"></td>
+        <td><input type="date" data-pp="${i}" data-field="payment" value="${p.payment}"></td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+
+    ${DEMO ? `<div class="card set-card wide"><h3>Demo data</h3><p>Demo mode keeps everything in this browser only.</p>
+      <button class="btn btn-sm btn-bad" data-action="reset-demo">Clear all demo data</button></div>` : ""}
+  </div>
+  <div class="save-bar">
+    <span class="muted small" id="save-status">${d.updatedAt ? `Last published ${esc(fmtDateTime(d.updatedAt))}` : "Using default settings"}</span>
+    <span class="spacer"></span>
+    <button class="btn" data-action="discard">Discard changes</button>
+    <button class="btn btn-primary" data-action="save-settings">Save and publish</button>
+  </div>`;
+}
+function readSettingsInputs() {
+  let d = state.draft;
+  document.querySelectorAll("[data-sup][data-field]").forEach((el) => {
+    d.supervisors[el.dataset.sup][el.dataset.field] = el.value.trim();
+  }), d.supervisors.forEach((s, i) => {
+    s.depts = [...document.querySelectorAll(`[data-sup="${i}"][data-dept]`)].filter((c) => c.checked).map((c) => c.dataset.dept);
+  }), document.querySelectorAll("[data-reason]").forEach((el) => {
+    d.reasons[el.dataset.reason].name = el.value.trim();
+  }), document.querySelectorAll("[data-reason-sup]").forEach((el) => {
+    d.reasons[el.dataset.reasonSup].requiresSupervisor = el.checked;
+  }), document.querySelectorAll("[data-pp]").forEach((el) => {
+    el.value && (d.payPeriods[el.dataset.pp][el.dataset.field] = el.value);
+  });
+  let url = $2("#set-url");
+  url && (d.portalUrl = url.value.trim());
+}
+async function saveSettings2(message = "Saved and published live") {
+  readSettingsInputs();
+  let d = state.draft;
+  d.supervisors = d.supervisors.filter((s) => s.name || s.username), d.staffUids = d.supervisors.filter((u) => u.uid && u.active !== !1).map((u) => u.uid), d.reasons = d.reasons.filter((r) => r.name);
+  let btn = document.querySelector("[data-action=save-settings]");
+  btn.disabled = !0;
+  try {
+    await saveSettings(d), state.settings = structuredClone({ ...d, updatedAt: Date.now() }), state.draft = null, renderSettingsTab(), toast(message);
+  } catch (ex) {
+    console.error(ex), btn.disabled = !1, toast("Could not save \u2014 are you signed in as Main Admin?");
+  }
+}
+async function userAction(a, t) {
+  let d = state.draft, i = Number(t.dataset.i), u = d.supervisors[i];
+  try {
+    if (a === "user-create") {
+      let username = document.querySelector(`[data-new-user="${i}"]`).value.trim(), password = document.querySelector(`[data-new-pass="${i}"]`).value;
+      if (!u.name) return toast("Enter the person's name first");
+      if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) return toast("Username: 3\u201330 letters or numbers, no spaces");
+      if (d.supervisors.some((x) => x !== u && x.username?.toLowerCase() === username.toLowerCase())) return toast("That username is already used");
+      if (password.length < 6) return toast("Password needs at least 6 characters");
+      t.disabled = !0, Object.assign(u, await createLogin(username, password), { username, active: !0 }), await saveSettings2(`Login created for ${u.name}. Username: ${username}`);
+    } else if (a === "user-reset") {
+      let password = prompt(`New password for ${u.name} (${u.username}) \u2014 at least 6 characters:`);
+      if (password == null) return;
+      if (password.length < 6) return toast("Password needs at least 6 characters");
+      Object.assign(u, await createLogin(u.username, password)), await saveSettings2(`Password changed for ${u.name}`);
+    } else if (a === "user-toggle")
+      u.active = u.active === !1, await saveSettings2(u.active ? `${u.name} can sign in again` : `${u.name} can no longer sign in`);
+    else if (a === "admin-pw") {
+      let cur = $2("#adm-cur").value, n1 = $2("#adm-new").value, n2 = $2("#adm-new2").value;
+      if (n1.length < 6) return toast("New password needs at least 6 characters");
+      if (n1 !== n2) return toast("The new passwords do not match");
+      let err = await changeAdminPassword(d, cur, n1);
+      if (err) return toast(err);
+      DEMO ? await saveSettings2("Admin password changed") : (toast("Admin password changed"), renderSettingsTab());
+    } else if (a === "admin-code") {
+      let c1 = $2("#adm-code").value.trim(), c2 = $2("#adm-code2").value.trim();
+      if (c1.length < 4) return toast("Use at least 4 characters for the code");
+      if (c1 !== c2) return toast("The codes do not match");
+      d.adminCodeHash = await sha256(c1), await saveSettings2("Admin code changed");
+    }
+  } catch (ex) {
+    console.error(ex), toast(ex.code === "auth/operation-not-allowed" ? "Turn on Email/Password sign-in in Firebase first" : "Could not save. Please try again."), t.disabled = !1;
+  }
+}
+document.addEventListener("click", async (e) => {
+  let t = e.target.closest("[data-action],[data-tab],[data-open],[data-count],[data-req-action]");
+  if (!t) return;
+  if (t.dataset.tab) {
+    state.tab === "settings" && state.draft && readSettingsInputs(), state.tab = t.dataset.tab, renderDashboard();
+    return;
+  }
+  if (t.dataset.open) {
+    pendingAction = null, openRequest(t.dataset.open);
+    return;
+  }
+  if (t.dataset.count) {
+    let k = t.dataset.count;
+    state.filters.status = k === "approved" ? "approved_or_payroll" : k;
+    let sel = document.querySelector("[data-filter=status]");
+    sel && (sel.value = k === "approved" ? "" : k), renderRequestsTab(!0);
+    return;
+  }
+  if (t.dataset.reqAction) {
+    requestAction(t.dataset.reqAction, t.dataset.id);
+    return;
+  }
+  let a = t.dataset.action;
+  if (a === "close-modal") {
+    if (t.classList.contains("modal-backdrop") && e.target !== t) return;
+    closeModal(), pendingAction = null;
+    return;
+  }
+  if (a === "logout") {
+    stopListening(), await logout(), state.session = null, state.draft = null, state.tab = "requests", location.hash = "#/dashboard", route();
+    return;
+  }
+  if (a === "new-request") {
+    renderForm();
+    return;
+  }
+  if (a === "open-gear") {
+    renderAdminGate();
+    return;
+  }
+  if (a === "delete-request") {
+    if (!confirm("Delete this request permanently?")) return;
+    await deleteRequest(t.dataset.id), closeModal(), toast("Request deleted");
+    return;
+  }
+  if (a === "copy-draft") {
+    let el = document.querySelector("#draft"), text = [...el.querySelectorAll("dl.kv dt")].map((dt) => `${dt.textContent}: ${dt.nextElementSibling.textContent}`).join(`
+`) + `
+
+` + el.querySelector(".draft-body").textContent;
+    navigator.clipboard.writeText(text).then(() => toast("Email copied"), () => toast("Could not copy"));
+    return;
+  }
+  if (a === "excel-report") {
+    downloadExcelReport(t);
+    return;
+  }
+  if (a === "print-report") {
+    printReport();
+    return;
+  }
+  if (a === "backup") {
+    downloadBackup();
+    return;
+  }
+  if (!state.draft) return;
+  readSettingsInputs();
+  let d = state.draft;
+  if (a === "chip-add") {
+    let v = document.querySelector(`[data-add-input="${t.dataset.key}"]`).value.trim();
+    v && !d[t.dataset.key].includes(v) && d[t.dataset.key].push(v);
+  } else if (a === "chip-del") {
+    let [removed] = d[t.dataset.key].splice(Number(t.dataset.i), 1);
+    t.dataset.key === "departments" && d.supervisors.forEach((s) => {
+      s.depts = (s.depts || []).filter((x) => x !== removed);
+    });
+  } else if (a === "sup-add")
+    d.supervisors.push({ id: "s" + Math.random().toString(36).slice(2, 9), name: "", email: "", role: "supervisor", depts: [] });
+  else if (a === "sup-del") {
+    let u = d.supervisors[Number(t.dataset.i)];
+    if (u.username && !confirm(`Remove ${u.name || u.username}? Their login stops working once you save.`)) return;
+    d.supervisors.splice(Number(t.dataset.i), 1);
+  } else if (["user-create", "user-reset", "user-toggle", "admin-pw", "admin-code"].includes(a)) {
+    userAction(a, t);
+    return;
+  } else if (a === "reason-add") d.reasons.push({ name: "", requiresSupervisor: !0 });
+  else if (a === "reason-del") d.reasons.splice(Number(t.dataset.i), 1);
+  else if (a === "pp-extend") {
+    let lastYear = Math.max(...d.payPeriods.map((p) => p.year));
+    d.payPeriods = extendSchedule(d.payPeriods.sort((x, y) => x.ending.localeCompare(y.ending)), lastYear + 1), state.ppYear = lastYear + 1;
+  } else if (a === "discard")
+    state.draft = null;
+  else if (a === "save-settings") {
+    saveSettings2();
+    return;
+  } else if (a === "reset-demo") {
+    if (!confirm("Clear all demo requests, settings and emails in this browser?")) return;
+    resetDemo(), location.hash = "#/", location.reload();
+    return;
+  } else return;
+  renderSettingsTab();
+});
+document.addEventListener("keydown", (e) => {
+  e.key === "Escape" && (closeModal(), pendingAction = null), e.key === "Enter" && e.target.matches("tr[data-open]") && openRequest(e.target.dataset.open), e.key === "Enter" && e.target.matches("[data-add-input]") && (e.preventDefault(), e.target.nextElementSibling.click());
+});
+document.addEventListener("input", (e) => {
+  e.target.dataset?.filter === "q" && (state.filters.q = e.target.value, renderRequestsTab(!0));
+});
+document.addEventListener("change", (e) => {
+  let k = e.target.dataset?.filter;
+  if (k && k !== "q" && (state.filters[k] = e.target.value, renderRequestsTab(!0)), e.target.dataset?.rerender && state.draft) {
+    readSettingsInputs(), renderSettingsTab();
+    return;
+  }
+  e.target.id === "pp-year" && (readSettingsInputs(), state.ppYear = Number(e.target.value), renderSettingsTab());
+});
+(async function() {
+  renderLogos(), $2("#demo-banner").hidden = !DEMO;
+  try {
+    await init(), state.settings = await getSettings();
+  } catch (ex) {
+    console.error(ex), app().innerHTML = '<div class="card card-pad">Could not connect to the portal database. Please refresh, or contact Payroll.</div>';
+    return;
+  }
+  state.session = loadSession(), window.addEventListener("hashchange", route), route();
+})();
+export {
+  STATUS,
+  badge,
+  currentPeriod,
+  download,
+  downloadBackup,
+  esc,
+  fmtDate,
+  fmtDateTime,
+  matchesPeriod,
+  periodOptions,
+  state,
+  toast
+};
+
+</script>
+</body>
+</html>
